@@ -1,21 +1,21 @@
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
-    nombre UNIQUE NOT NULL VARCHAR(16),
-    pass NOT NULL VARCHAR(20),
+    nombre VARCHAR(16) UNIQUE NOT NULL,
+    pass VARCHAR(20) NOT NULL
 );
 
 CREATE TABLE editoriales (
     editorial_id SERIAL PRIMARY KEY,
-    nombre UNIQUE NOT NULL VARCHAR(50),
+    nombre VARCHAR(50) UNIQUE NOT NULL,
     nacionalidad VARCHAR(45),
     anio_fundacion INTEGER,
     sitio_web VARCHAR(255),
-    correo  VARCHAR(60),
+    correo  VARCHAR(60)
 );
 
 CREATE TABLE juegos (
     juego_id SERIAL PRIMARY KEY,
-    nombre NOT NULL VARCHAR(50),
+    nombre VARCHAR(50) NOT NULL,
     anio_lanzamiento INTEGER,
     editorial_id INTEGER NOT NULL REFERENCES editoriales(editorial_id),
     diseniador VARCHAR(50),
@@ -33,7 +33,7 @@ CREATE TABLE calficaciones_juegos (
     calificacion INTEGER NOT NULL,
     reseña TEXT,
     fecha DATE NOT NULL DEFAULT CURRENT_DATE,
-    horas_jugadas INTEGER,
+    horas_jugadas INTEGER
 );
 
 CREATE TABLE partidas (
@@ -42,7 +42,7 @@ CREATE TABLE partidas (
     cant_jugadores INTEGER NOT NULL,
     detalles TEXT,
     fecha DATE NOT NULL DEFAULT CURRENT_DATE,
-    duracion TIME,
+    duracion TIME
 );
 
 CREATE TABLE colecciones (
@@ -52,12 +52,12 @@ CREATE TABLE colecciones (
     fecha DATE NOT NULL,
     es_favorito BOOLEAN,
     es_deseado BOOLEAN,
-    es_tenido BOOLEAN,
+    es_tenido BOOLEAN
 );
 
 CREATE TABLE jugadores_partidas (
     partida_id INTEGER NOT NULL REFERENCES partidas(partida_id),
-    user_id INTEGER REFERENCES users(user_id) DEFAULT NULL ,
+    user_id INTEGER REFERENCES users(user_iD) DEFAULT NULL ,
     nombre_inv VARCHAR(75) DEFAULT NULL,
     puntaje INTEGER,
     es_ganador BOOLEAN,
@@ -65,7 +65,7 @@ CREATE TABLE jugadores_partidas (
 
     --Aseguro que exista user_id o nombre_inv, entre dos bool '<>' es un XOR
 
-    CONSTRAINT chk_user_o_inv CHECK (ISNULL(user_id) <> ISNULL(nombre_inv)),
+    CONSTRAINT chk_user_o_inv CHECK ((user_id IS NULL) <> (nombre_inv IS NULL))
 );
 
 CREATE TABLE amigos (
@@ -80,7 +80,7 @@ CREATE TABLE amigos (
 
     -- Estados válidos de la relación
     CONSTRAINT chk_estado_amistad CHECK (
-        estado_solicitud IN ('pendiente', 'aceptada', 'rechazada', 'bloqueada')
+        estado_solicitud IN ('pendiente', 'aceptada', 'bloqueada')
     )
 );
 
