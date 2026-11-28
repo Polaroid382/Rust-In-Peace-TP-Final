@@ -1,7 +1,8 @@
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
-    nombre VARCHAR(16) UNIQUE NOT NULL,
-    pass VARCHAR(20) NOT NULL
+    nombre VARCHAR(50) UNIQUE NOT NULL,
+    pass VARCHAR(256) NOT NULL,
+    salt VARCHAR(256) NOT NULL
 );
 
 CREATE TABLE editoriales (
