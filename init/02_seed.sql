@@ -1,0 +1,120 @@
+-- 1. 10 usuarios (user_id 1..10)
+INSERT INTO users (nombre, pass, salt) VALUES
+('lucia_m', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'),
+('tomas_r', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a'),
+('valen_g', '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a', 'e77df7b23021acdb858824bfc80fc75bc77c13f7f4038a1b7c97661f1030b8d7'),
+('mateo_s', 'e77df7b23021acdb858824bfc80fc75bc77c13f7f4038a1b7c97661f1030b8d7', '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae'),
+('camila_p', '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae', '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce'),
+('nico_d', '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce', 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d'),
+('sofia_l', 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d', 'e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683'),
+('diego_f', 'e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683', '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451'),
+('martina_v', '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451', '2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3'),
+('lucas_b', '2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3', '19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7');
+
+-- 2. 5 editoriales (editorial_id 1..5)
+INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo) VALUES
+('Devir', 'España', 1987, 'https://devir.es', 'contacto@devir.es'),
+('Asmodee', 'Francia', 1995, 'https://www.asmodee.com', 'info@asmodee.com'),
+('Maldon', 'Argentina', 2016, 'https://maldon.com.ar', 'hola@maldon.com.ar'),
+('Catan Studio', 'Estados Unidos', 2015, 'https://www.catanshop.com', 'soporte@catanshop.com'),
+('Kosmos', 'Alemania', 1822, 'https://www.kosmos.de', 'service@kosmos.de');
+
+-- 3. 20 juegos (juego_id 1..20)
+INSERT INTO juegos (nombre, anio_lanzamiento, editorial_id, diseniador, min_jugadores, max_jugadores, decripcion, puntos_victoria, admite_empate) VALUES
+('Catan', 1995, 4, 'Klaus Teuber', 3, 4, 'Comercio y expansión en la isla de Catan.', 10, false),
+('Carcassonne', 2000, 1, 'Klaus-Jürgen Wrede', 2, 5, 'Colocación de losetas para formar ciudades, caminos y campos.', NULL, true),
+('Azul', 2017, 2, 'Michael Kiesling', 2, 4, 'Draft de azulejos inspirados en el palacio de Évora.', NULL, true),
+('7 Wonders', 2010, 2, 'Antoine Bauza', 2, 7, 'Desarrollo de civilizaciones mediante draft de cartas.', NULL, false),
+('Pandemic', 2008, 2, 'Matt Leacock', 2, 4, 'Juego cooperativo para contener cuatro brotes globales.', NULL, false),
+('Codenames', 2015, 1, 'Vlaada Chvátil', 2, 8, 'Adivinar palabras clave por equipos a partir de pistas.', NULL, false),
+('Splendor', 2014, 2, 'Marc André', 2, 4, 'Gestión de gemas y desarrollo de tarjetas de nobleza.', 15, true),
+('Wingspan', 2019, 1, 'Elizabeth Hargrave', 1, 5, 'Motor de cartas centrado en atraer aves a reservas naturales.', NULL, true),
+('Terraforming Mars', 2016, 1, 'Jacob Fryxelius', 1, 5, 'Transformación de Marte en un planeta habitable.', NULL, true),
+('Root', 2018, 2, 'Cole Wehrle', 2, 4, 'Conflicto asimétrico en el bosque con facciones distintas.', 30, false),
+('Taco Gato Cabra Queso Pizza', 2019, 3, 'Dave Campbell', 2, 8, 'Juego rápido de reflejos y cartas.', NULL, false),
+('Aventureros al Tren', 2004, 2, 'Alan R. Moon', 2, 5, 'Conexión de rutas ferroviarias en el mapa.', NULL, false),
+('Dixit', 2008, 2, 'Jean-Louis Roubira', 3, 8, 'Asociación de ideas a partir de cartas ilustradas.', 30, true),
+('Everdell', 2018, 1, 'James A. Wilson', 1, 4, 'Construcción de una ciudad de criaturas del bosque.', NULL, true),
+('Cascadia', 2021, 1, 'Randy Flynn', 1, 4, 'Combinación de losetas de hábitat y fichas de fauna.', NULL, true),
+('Dominion', 2008, 1, 'Donald X. Vaccarino', 2, 4, 'Pionero del deck-building con mazos modulares.', NULL, true),
+('The Crew', 2019, 5, 'Thomas Sing', 2, 5, 'Juego cooperativo de bazas con misiones espaciales.', NULL, false),
+('Patchwork', 2014, 5, 'Uwe Rosenberg', 2, 2, 'Duelo de encajar piezas de tela en un tablero personal.', NULL, true),
+('Scout', 2019, 1, 'Kei Kajino', 2, 5, 'Juego de escaleras donde no puedes reordenar tu mano.', NULL, false),
+('Hansa Teutonica', 2009, 1, 'Andreas Steding', 3, 5, 'Control de rutas comerciales en la Liga Hanseática.', 20, true);
+
+-- 4. 10 calificaciones de juegos
+INSERT INTO calficaciones_juegos (juego_id, user_id, calificacion, reseña, fecha, horas_jugadas) VALUES
+(1, 1, 9, 'Clásico infaltable para cerrar la noche.', '2026-08-10', 18),
+(2, 1, 8, 'Muy fácil de explicar y siempre tenso al final.', '2026-08-15', 12),
+(3, 2, 9, 'Componentes hermosos y decisiones apretadas.', '2026-09-01', 14),
+(4, 3, 8, 'Ágil incluso a 5 o 6 jugadores.', '2026-09-04', 20),
+(5, 4, 9, 'Gran tensión cooperativa hasta el último turno.', '2026-09-10', 11),
+(6, 5, 8, 'Ideal para grupos grandes y risas.', '2026-09-12', 9),
+(8, 6, 10, 'Tema precioso y combos muy satisfactorios.', '2026-09-18', 25),
+(10, 7, 9, 'Cada facción se siente como otro juego.', '2026-09-22', 30),
+(15, 8, 9, 'Relajante pero con buenas decisiones tácticas.', '2026-10-02', 8),
+(17, 9, 8, 'Misiones progresivas muy bien logradas.', '2026-10-05', 10);
+
+-- 5. 5 partidas combinando usuarios (y sus respectivos registros en jugadores_partidas)
+INSERT INTO partidas (juego_id, cant_jugadores, detalles, fecha, duracion) VALUES
+(1, 4, 'Partida de jueves en casa de Lucía.', '2026-10-10', '01:25:00'),
+(3, 3, 'Tarde de café y azulejos.', '2026-10-14', '00:50:00'),
+(4, 5, 'Mesa de cinco en el club.', '2026-10-18', '01:05:00'),
+(5, 4, 'Derrota en el último mazo de epidemias.', '2026-10-22', '00:55:00'),
+(8, 2, 'Partida tranquila de domingo.', '2026-10-25', '01:15:00');
+
+INSERT INTO jugadores_partidas (partida_id, user_id, nombre_inv, puntaje, es_ganador, faccion_o_personaje) VALUES
+-- Partida 1 (Catan - 4 jugadores)
+(1, 1, NULL, 10, true, 'Rojo'),
+(1, 2, NULL, 8, false, 'Azul'),
+(1, 3, NULL, 7, false, 'Naranja'),
+(1, 4, NULL, 6, false, 'Blanco'),
+-- Partida 2 (Azul - 3 jugadores)
+(2, 2, NULL, 64, false, NULL),
+(2, 5, NULL, 71, true, NULL),
+(2, 6, NULL, 58, false, NULL),
+-- Partida 3 (7 Wonders - 5 jugadores)
+(3, 3, NULL, 52, false, 'Babilonia'),
+(3, 6, NULL, 59, true, 'Éfeso'),
+(3, 7, NULL, 47, false, 'Giza'),
+(3, 8, NULL, 45, false, 'Rodas'),
+(3, 9, NULL, 54, false, 'Olimpia'),
+-- Partida 4 (Pandemic - 4 jugadores)
+(4, 1, NULL, NULL, false, 'Médica'),
+(4, 4, NULL, NULL, false, 'Investigadora'),
+(4, 7, NULL, NULL, false, 'Especialista en cuarentena'),
+(4, 10, NULL, NULL, false, 'Operadora de envíos'),
+-- Partida 5 (Wingspan - 2 jugadores)
+(5, 6, NULL, 86, true, NULL),
+(5, 9, NULL, 81, false, NULL);
+
+-- 6. Una colección por cada usuario (10 registros, uno por user_id)
+INSERT INTO colecciones (user_id, juego_id, fecha, es_favorito, es_deseado, es_tenido) VALUES
+(1, 1, '2026-07-01', true, false, true),
+(2, 3, '2026-07-05', true, false, true),
+(3, 4, '2026-07-10', false, false, true),
+(4, 5, '2026-07-12', true, false, true),
+(5, 6, '2026-07-15', false, false, true),
+(6, 8, '2026-07-20', true, false, true),
+(7, 10, '2026-07-25', true, false, true),
+(8, 15, '2026-08-01', false, true, false),
+(9, 17, '2026-08-03', false, false, true),
+(10, 12, '2026-08-08', true, false, true);
+
+-- 7. 15 relaciones de amistad (estados: 'pendiente', 'aceptada', 'bloqueada')
+INSERT INTO amigos (solicitante_id, receptor_id, estado_solicitud, fecha) VALUES
+(1, 2, 'aceptada', '2026-06-01'),
+(1, 3, 'aceptada', '2026-06-03'),
+(1, 4, 'aceptada', '2026-06-05'),
+(2, 5, 'aceptada', '2026-06-08'),
+(2, 6, 'pendiente', '2026-06-10'),
+(3, 6, 'aceptada', '2026-06-12'),
+(3, 7, 'aceptada', '2026-06-15'),
+(4, 7, 'aceptada', '2026-06-18'),
+(4, 10, 'aceptada', '2026-06-20'),
+(5, 8, 'pendiente', '2026-06-22'),
+(6, 9, 'aceptada', '2026-06-25'),
+(7, 8, 'pendiente', '2026-06-28'),
+(7, 9, 'aceptada', '2026-07-02'),
+(8, 10, 'bloqueada', '2026-07-05'),
+(9, 10, 'pendiente', '2026-07-09');
