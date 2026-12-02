@@ -1,15 +1,15 @@
 -- 1. 10 usuarios (user_id 1..10)
-INSERT INTO users (nombre, pass, salt) VALUES
-('lucia_m', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'),
-('tomas_r', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a'),
-('valen_g', '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a', 'e77df7b23021acdb858824bfc80fc75bc77c13f7f4038a1b7c97661f1030b8d7'),
-('mateo_s', 'e77df7b23021acdb858824bfc80fc75bc77c13f7f4038a1b7c97661f1030b8d7', '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae'),
-('camila_p', '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae', '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce'),
-('nico_d', '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce', 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d'),
-('sofia_l', 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d', 'e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683'),
-('diego_f', 'e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683', '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451'),
-('martina_v', '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451', '2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3'),
-('lucas_b', '2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3', '19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7');
+INSERT INTO users (nombre, pass) VALUES
+('lucia_m', '$2b$12$KzUoyCOYX.5zzrW8bM9D1uCCHutEiV/UV68nOJGzj3ZQMtqjS74mC'),
+('tomas_r', '$2b$12$3.cf.HoUc3bfhgGRStw9c.3ZyqdzmMJ3ZS.u1UwvxFjFaO3AnQek2'),
+('valen_g', '$2b$12$P7veItvsIigcbak3Eyg80OvJMQZN/Qp034QS6YqEjUQsy0TrWo7W6'),
+('mateo_s', '$2b$12$o3nomK0nLCcfb16IY/rVce3u6vzaei4PO/v8irLp.La7I2JF4bILG'),
+('camila_p', '$2b$12$b9OcfL8.M3zZ/gjHvNrhyuvhikXnsWmOxxphSzK/nwT/Vl.eTUqC.'),
+('nico_d', '$2b$12$xvToFObs4bmSr7ouBvH4Y.91UHh3QiIkmECwmUzDnVTRToBlvAQl.'),
+('sofia_l', '$2b$12$YVP0yD8BRvcONroFg9rmlO4LoDtd7MQT465xa0zpgupvM8QJnAC86'),
+('diego_f', '$2b$12$db54b3gf27seo1U9c.hF9egquiI0AeiyFWLPqUanpokoRCOxIUiue'),
+('martina_v', '$2b$12$qjcgC6h0WE6yocdFqSHckuLv7u0k56B3aD0LEHQujBMnn.MUyaks.'),
+('lucas_b', '$2b$12$dl2jdwkfU0hyYXrGk0lzGOp/PXRUOdQz/iFwLQKLWbKzNUaUzzBf6');
 
 -- 2. 5 editoriales (editorial_id 1..5)
 INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo) VALUES

@@ -1,8 +1,7 @@
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
     nombre VARCHAR(50) UNIQUE NOT NULL,
-    pass VARCHAR(256) NOT NULL,
-    salt VARCHAR(256) NOT NULL
+    pass_hash VARCHAR(256) NOT NULL
 );
 
 CREATE TABLE editoriales (
@@ -83,6 +82,13 @@ CREATE TABLE amigos (
     CONSTRAINT chk_estado_amistad CHECK (
         estado_solicitud IN ('pendiente', 'aceptada', 'bloqueada')
     )
+);
+
+CREATE TABLE sesiones (
+    token VARCHAR(128) PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    creada_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expira_en TIMESTAMPTZ NOT NULL
 );
 
 CREATE UNIQUE INDEX idx_amigos
