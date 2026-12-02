@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171522">
+    <title>Iniciar sesión | Ludoteca</title>
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+    <main class="login-card">
+        <p class="brand">Ludoteca</p>
+        <h1>¡Qué bueno verte!</h1>
+        <p class="intro">Iniciá sesión para continuar con tus partidas.</p>
+
+        <form id="login-form">
+            <div>
+                <label for="username">Usuario</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="Tu nombre de usuario"
+                    required
+                >
+            </div>
+            <div>
+                <label for="password">Contraseña</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Tu contraseña"
+                    required
+                >
+            </div>
+            <button type="submit">Iniciar sesión</button>
+            <p class="status" id="login-status" role="status" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <script>
+        document.querySelector("#login-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            document.querySelector("#login-status").textContent =
+                "La autenticación todavía no está conectada.";
+        });
+    </script>
+</body>
+</html>
