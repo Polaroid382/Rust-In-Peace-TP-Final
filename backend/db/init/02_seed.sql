@@ -1,5 +1,5 @@
 -- 1. 10 usuarios (user_id 1..10)
-INSERT INTO users (nombre, pass) VALUES
+INSERT INTO users (nombre, pass_hash) VALUES
 ('lucia_m', '$2b$12$KzUoyCOYX.5zzrW8bM9D1uCCHutEiV/UV68nOJGzj3ZQMtqjS74mC'),
 ('tomas_r', '$2b$12$3.cf.HoUc3bfhgGRStw9c.3ZyqdzmMJ3ZS.u1UwvxFjFaO3AnQek2'),
 ('valen_g', '$2b$12$P7veItvsIigcbak3Eyg80OvJMQZN/Qp034QS6YqEjUQsy0TrWo7W6'),
