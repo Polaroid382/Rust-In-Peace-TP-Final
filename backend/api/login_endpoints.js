@@ -2,7 +2,30 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_SESION_MS } from "./login.js";
 
+
 export const router = express.Router();
+
+export async function validarCookie(cookie) {
+  const token = cookie.tokenSesion;
+  console.log(cookie)
+  if (token === undefined) {
+    throw new Error("No se recibió la cookie de sesión.");
+  }
+  const fecha = Date.now();
+  const resultado = await db.query(
+    "SELECT user_id, expira_en FROM sesiones WHERE token = $1",
+    [token]
+  );
+
+  if (resultado.rowCount === 0) {
+    throw new Error("La cookie de sesión no es válida.", { cause: "INVALID_COOKIE" });
+  }
+  const sesion = resultado.rows[0];
+  if (fecha > sesion.expira_en) {
+    await db.query("DELETE FROM sesiones WHERE token = $1", [token])
+    throw new Error("La cookie de sesión ha expirado.", { cause: "EXPIRED_COOKIE" });
+  }
+};
 
 function validarEntradaLogin(body) {
   if (body === undefined) {
@@ -38,4 +61,18 @@ router.post("/", async (req, res) => {
     }
   }
 
+})
+
+router.get("/", async (req, res) => {
+  const cookie = req.cookies;
+  try {
+    await validarCookie(cookie);
+  } catch (error) {
+    switch (error.cause) {
+      case "INVALID_COOKIE": res.status(401).send(error.message); return;
+      case "EXPIRED_COOKIE": res.status(401).cookie("tokenSesion", 0, { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" }).send(error.message); return;
+      default: res.status(500).send(`error interno del servidor: ${error.message}`); return;
+    }
+  }
+  res.status(200).send("Cookie recibida correctamente.");
 })

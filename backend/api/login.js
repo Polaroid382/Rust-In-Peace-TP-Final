@@ -11,7 +11,7 @@ export async function verificarUsuario(nombre, contrasena) {
   );
 
   if (resultado.rowCount === 0) {
-    throw new Error("No existe un usuario con ese nombre.", { cause : "USER_NOT_FOUND" });
+    throw new Error("Usuario o contraseña incorrectos.", { cause : "USER_NOT_FOUND" });
   }
 
   const usuario = resultado.rows[0];
