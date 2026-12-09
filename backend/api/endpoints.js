@@ -30,6 +30,23 @@ export async function validarCookie(cookie) {
   }
 };
 
+export async function registrarUsuario(nombre, contrasena) {
+  try {
+    const hash = hashearContrasena(contrasena);
+    await db.query(
+      `INSERT INTO users (nombre, pass_hash)
+        VALUES ($1,$2)`, [nombre, hash]
+  )
+  } catch (err) {
+    switch (err.cause) {
+      case "PASS_TOO_LONG": return err.message;
+      case "PASS_TOO_SHORT": return err.message;
+      case "INVALID_PASS_TYPE": return err.message;
+      default : return err.message
+    }
+  };
+ }
+
 function validarEntradaLogin(body) {
   if (body === undefined) {
     return "Faltó el body";

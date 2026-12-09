@@ -31,6 +31,5 @@ export async function crearSesion(userId) {
      VALUES ($1, $2, $3)`,
     [token, userId, fechaExpiracion]
   );
-
   return { token };
 }
