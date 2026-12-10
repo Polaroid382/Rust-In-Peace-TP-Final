@@ -1,47 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#171522">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
     <title>Iniciar sesión | Ludoteca</title>
-    <link rel="stylesheet" href="../css/login.css">
-</head>
-<body>
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+  <body>
     <main class="login-card">
-        <p class="brand">Ludoteca</p>
-        <h1>¡Qué bueno verte!</h1>
-        <p class="intro">Iniciá sesión para continuar con tus partidas.</p>
+      <p class="brand">Ludoteca</p>
+      <h1>¡Qué bueno verte!</h1>
+      <p class="intro">Iniciá sesión para continuar con tus partidas.</p>
 
-        <form id="login-form">
-            <div>
-                <label for="nombre">Usuario</label>
-                <input
-                    id="nombre"
-                    name="nombre"
-                    type="text"
-                    autocomplete="username"
-                    placeholder="Tu nombre de usuario"
-                    required
-                >
-            </div>
-            <div>
-                <label for="contrasena">Contraseña</label>
-                <input
-                    id="contrasena"
-                    name="contrasena"
-                    type="password"
-                    autocomplete="current-password"
-                    placeholder="Tu contraseña"
-                    required
-                >
-            </div>
-            <button type="submit">Iniciar sesión</button>
-            <p class="status" id="login-status" role="status" aria-live="polite"></p>
-        </form>
-        <button id="testCookie">Probar cookie.</button>
+      <form class="login" id="login-form">
+        <div class="field">
+          <span class="icon" aria-hidden="true">
+            <img src="../iconos/person-icono.svg" alt="" />
+          </span>
+          <input
+            type="text"
+            name="usuario"
+            placeholder="Tu nombre de usuario"
+            aria-label="Usuario"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="field">
+          <span class="icon" aria-hidden="true">
+            <img src="../iconos/pass-icono.svg" alt="" />
+          </span>
+          <input
+            type="password"
+            name="contrasena"
+            placeholder="Tu contraseña"
+            aria-label="Contraseña"
+            autocomplete="current-password"
+            id="pass"
+          />
+          <button
+            type="button"
+            class="toggle"
+            id="toggle"
+            aria-label="Mostrar contraseña"
+          >
+            <img src="../iconos/pass-visible-icono.svg" alt="" />
+          </button>
+        </div>
+
+        <div class="row">
+          <label class="remember"
+            ><input type="checkbox" name="recordarme" /> Recordarme</label
+          >
+          <button type="submit" class="btn-primary">Iniciar sesión</button>
+        </div>
+
+        <div class="row links">
+          <a href="/registro">Registrarse</a>
+          <a href="/recuperar">Olvidé mi contraseña</a>
+        </div>
+
+        <p class="status" id="login-status" role="status"></p>
+      </form>
+      <button id="testCookie">Probar cookie.</button>
     </main>
-
     <script src="/login/script.js"></script>
-</body>
+  </body>
 </html>
