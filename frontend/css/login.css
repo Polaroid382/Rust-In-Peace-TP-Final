@@ -212,3 +212,7 @@ main {
   color: #c4b5fd;
   text-decoration: underline;
 }
+
+#boton_volver {
+  margin-bottom: 10px;
+}

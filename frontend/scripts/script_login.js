@@ -1,9 +1,13 @@
+import { activarToggle } from "./funciones_compartidas.js";
+
 const form = document.getElementById("login-form");
 const statusSesion = document.getElementById("login-status");
 const pass = document.getElementById("pass");
 const toggle = document.getElementById("toggle");
 const iconoToggle = toggle.querySelector("img");
 const testCookie = document.getElementById("testCookie");
+
+activarToggle(pass, toggle);
 
 testCookie.addEventListener("click", async (event) => {
   event.preventDefault();
@@ -53,16 +57,4 @@ form.addEventListener("submit", async (event) => {
   } catch {
     mostrarEstado("No se pudo conectar con el servidor.", false);
   }
-});
-
-toggle.addEventListener("click", () => {
-  const visible = pass.type === "text";
-  pass.type = visible ? "password" : "text";
-  toggle.setAttribute(
-    "aria-label",
-    visible ? "Mostrar contraseña" : "Ocultar contraseña",
-  );
-  iconoToggle.src = visible
-    ? "../iconos/pass-visible-icono.svg"
-    : "../iconos/pass-novisible-icono.svg";
 });
