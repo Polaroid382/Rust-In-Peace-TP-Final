@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { router } from "./api/login_endpoints.js";
+import { router } from "./api/endpoints.js";
 
 
 const app = express();
