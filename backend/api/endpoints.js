@@ -31,6 +31,8 @@ export async function validarCookie(cookie) {
     await db.query("DELETE FROM sesiones WHERE token = $1", [token])
     throw new Error("La cookie de sesión ha expirado.", { cause: "EXPIRED_COOKIE" });
   }
+
+  return sesion;
 };
 
 export async function registrarUsuario(nombre, contrasena) {
@@ -101,41 +103,24 @@ router.get("/", async (req, res) => {
 })
 
 // Valida la cookie de sesión en la DB y devuelve el nombre del usuario si está autenticado
-//esto lo hice con gemini para probar como funciona, pueden cambiarlo cualquier cosa
-//ya que validar cookie hace casi lo mismo.
 router.get("/perfil", async (req, res) => {
-  const token = req.cookies?.tokenSesion;
-
-  if (!token) {
-    res.status(401).json({ logueado: false });
-    return;
-  }
-
   try {
-    const resultado = await db.query(
-      `SELECT s.expira_en, u.nombre 
-       FROM sesiones s
-       JOIN users u ON s.user_id = u.user_id
-       WHERE s.token = $1`,
-      [token]
-    );
-
-    if (resultado.rowCount === 0) {
-      res.status(401).json({ logueado: false });
-      return;
-    }
-
-    const sesion = resultado.rows[0];
-    if (Date.now() > sesion.expira_en) {
-      await db.query("DELETE FROM sesiones WHERE token = $1", [token]);
-      res.status(401)
-         .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
-         .json({ logueado: false });
-      return;
-    }
-
+    const sesion = await validarCookie(req.cookies);
     res.status(200).json({ logueado: true, nombre: sesion.nombre });
   } catch (err) {
-    res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+    switch (err.cause) {
+      case "NO_COOKIE":
+      case "INVALID_COOKIE":
+        res.status(401).json({ logueado: false });
+        return;
+      case "EXPIRED_COOKIE":
+        res.status(401)
+           .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
+           .json({ logueado: false });
+        return;
+      default:
+        res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+        return;
+    }
   }
 });
