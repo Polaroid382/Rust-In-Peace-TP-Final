@@ -100,6 +100,9 @@ router.get("/", async (req, res) => {
   res.status(200).send("Cookie recibida correctamente.");
 })
 
+// Valida la cookie de sesión en la DB y devuelve el nombre del usuario si está autenticado
+//esto lo hice con gemini para probar como funciona, pueden cambiarlo cualquier cosa
+//ya que validar cookie hace casi lo mismo.
 router.get("/perfil", async (req, res) => {
   const token = req.cookies?.tokenSesion;
 

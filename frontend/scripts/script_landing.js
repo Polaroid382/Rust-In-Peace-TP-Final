@@ -1,3 +1,6 @@
+//si tiene iniciado sesion muestra el nombre al costado.
+//de lo contrario muestra Log in y Sign up
+
 async function cargarPerfilUsuario() {
   const userProfileDiv = document.querySelector(".user-profile");
 
