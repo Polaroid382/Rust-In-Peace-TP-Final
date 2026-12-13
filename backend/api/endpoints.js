@@ -14,9 +14,12 @@ export async function validarCookie(cookie) {
   }
   const fecha = Date.now();//si la cookie existe en la db con esto valido q no haya expirado.
   const resultado = await db.query(
-    "SELECT user_id, expira_en FROM sesiones WHERE token = $1",
+    `SELECT s.user_id, s.expira_en, u.nombre 
+     FROM sesiones s
+     JOIN users u ON s.user_id = u.user_id
+     WHERE s.token = $1`,
     [token]
-    //me traigo la cookie de la db
+    //me traigo la cookie de la db y el nombre del usuario
   );
 
   if (resultado.rowCount === 0) {
@@ -96,3 +99,40 @@ router.get("/", async (req, res) => {
   }
   res.status(200).send("Cookie recibida correctamente.");
 })
+
+router.get("/perfil", async (req, res) => {
+  const token = req.cookies?.tokenSesion;
+
+  if (!token) {
+    res.status(401).json({ logueado: false });
+    return;
+  }
+
+  try {
+    const resultado = await db.query(
+      `SELECT s.expira_en, u.nombre 
+       FROM sesiones s
+       JOIN users u ON s.user_id = u.user_id
+       WHERE s.token = $1`,
+      [token]
+    );
+
+    if (resultado.rowCount === 0) {
+      res.status(401).json({ logueado: false });
+      return;
+    }
+
+    const sesion = resultado.rows[0];
+    if (Date.now() > sesion.expira_en) {
+      await db.query("DELETE FROM sesiones WHERE token = $1", [token]);
+      res.status(401)
+         .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
+         .json({ logueado: false });
+      return;
+    }
+
+    res.status(200).json({ logueado: true, nombre: sesion.nombre });
+  } catch (err) {
+    res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+  }
+});
