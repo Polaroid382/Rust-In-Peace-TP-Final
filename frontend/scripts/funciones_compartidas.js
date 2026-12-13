@@ -10,7 +10,7 @@ export function activarToggle(pass, toggle) {
       visible ? "Mostrar contraseña" : "Ocultar contraseña",
     );
     icono.src = visible
-      ? "/icons/pass-visible-icono.svg"
-      : "/icons/pass-novisible-icono.svg";
+      ? "/icons/pass-novisible-icono.svg"
+      : "/icons/pass-visible-icono.svg";
   });
 }

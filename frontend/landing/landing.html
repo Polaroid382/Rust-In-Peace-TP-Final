@@ -8,24 +8,29 @@
         <link rel="stylesheet" href="../css/landing.css">
     </head>
     <body>
+      <header>
         <nav class="nav-bar">
-          <a href="#inicio" class="Home">Rust-In-Peace</a>
+          <a href="landing.html" class="Home">Rust-In-Peace</a>
           <a href="#amigos">Amigos</a>
           <a href="#coleccion">Coleccion</a>
+          <a href="#partidas">Partidas</a>
+          <a href="#editoriales">Editoriales</a>
+          <a href="#resenias">Reseñas</a>
 
           <div class="user-profile">
-            
+            <a href="../login/login.html">Log in</a>
+            <a href="../login/register.html">Sign up</a>
           </div>
         </nav>
+      </header>
         <main>
           <h1>Catalogo de Juegos</h1>
-          <div class="games-card">
-
-          </div>  
+          <section class="games-grid" id="games-grid" aria-live="polite"></section>  
         </main>
         <footer>
 
         </footer>
-    </body>
     <script type="module" src="../scripts/script_landing.js"></script>
+    <script type="module" src="../scripts/config.js"></script>
+  </body>
 </html>
