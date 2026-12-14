@@ -15,15 +15,15 @@ async function cargarPerfilUsuario() {
       userProfileDiv.innerHTML = `<span>${datos.nombre}</span>`;
     } else {
       userProfileDiv.innerHTML = `
-        <a href="../login/login.html">Log In</a>
-        <a href="../login/register.html">Sign Up</a>
+        <a href="/inicio">Iniciar Sesión</a>
+        <a href="/registros">Registrate!</a>
       `;
     }
   } catch (error) {
     console.error("Error al verificar sesión:", error);
     userProfileDiv.innerHTML = `
-      <a href="../login/login.html">Log In</a>
-      <a href="../login/register.html">Sign Up</a>
+      <a href="/inicio">Iniciar Sesión</a>
+      <a href="/registros">Registrate!</a>
     `;
   }
 }
