@@ -1,7 +1,8 @@
 import { db } from "../db/pool.js";
 import { generarToken, verificarContrasena, codigosRecuperacion } from "../security/crypto.js";
 
-export const DURACION_SESION_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
+export const DURACION_RECORDARME_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
+const DURACION_CORTA_MS = 1000 * 60 * 60 * 12; // 12 horas
 
 export async function verificarUsuario(nombre, contrasena) {
 
@@ -22,14 +23,19 @@ export async function verificarUsuario(nombre, contrasena) {
   return { id: usuario.user_id, nombre: usuario.nombre };
 }
 
-export async function crearSesion(userId) {
+export async function crearSesion(userId, recordarme) {
   const token = generarToken();
-  const fechaExpiracion = new Date(Date.now() + DURACION_SESION_MS);
-
+  const fechaExpiracion = () => {
+    if (recordarme) {
+      return new Date(Date.now() + DURACION_RECORDARME_MS);
+    } else {
+      return new Date(Date.now() + DURACION_CORTA_MS);
+    }
+  }
   await db.query(
     `INSERT INTO sesiones (token, user_id, expira_en)
      VALUES ($1, $2, $3)`,
-    [token, userId, fechaExpiracion]
+    [token, userId, fechaExpiracion()]
   );
   return { token };
 }

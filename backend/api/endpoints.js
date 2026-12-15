@@ -1,6 +1,6 @@
 import express from "express";
 import { db } from "../db/pool.js";
-import { verificarUsuario, crearSesion, DURACION_SESION_MS } from "./login.js";
+import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
 
 
 export const router = express.Router();
@@ -70,8 +70,17 @@ router.post("/", async (req, res) => {
   }
   try {
     const usuario = await verificarUsuario(req.body.nombre, req.body.contrasena)
-    const sesion = await crearSesion(usuario.id)
-    res.cookie("tokenSesion", sesion.token, { httpOnly: true, sameSite: "lax", maxAge: DURACION_SESION_MS, path: "/" })
+    const recordarme = req.body.recordarme;
+    const sesion = await crearSesion(usuario.id, recordarme)
+    const opcionesCookie = {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+    }
+    if (recordarme) {
+      opcionesCookie.maxAge = DURACION_RECORDARME_MS;
+    }
+    res.cookie("tokenSesion", sesion.token, opcionesCookie)
     res.status(200).send("sesión iniciada correctamente")
   } catch (err) {
     switch (err.cause) {

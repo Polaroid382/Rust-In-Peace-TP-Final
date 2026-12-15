@@ -31,6 +31,7 @@ form.addEventListener("submit", async (event) => {
 
   const inputNombre = event.target.usuario.value;
   const inputContrasena = event.target.contrasena.value;
+  const recordarme = event.target.recordarme.checked;
 
   mostrarEstado("Verificando credenciales...", false);
 
@@ -44,6 +45,7 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({
         nombre: inputNombre,
         contrasena: inputContrasena,
+        recordarme: recordarme
       }),
     });
 
