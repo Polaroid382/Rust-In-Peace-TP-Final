@@ -124,3 +124,26 @@ router.get("/perfil", async (req, res) => {
     }
   }
 });
+
+router.post("/logout", async (req, res) => {
+  const token = req.cookies?.tokenSesion;
+
+  try {
+    //Si existe un token, lo borra de la base de datos
+    if (token) {
+      await db.query("DELETE FROM sesiones WHERE token = $1", [token]);
+    }
+
+    //Elimina la cookie usando las mismas opciones con las que fue creada
+    res.clearCookie("tokenSesion", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/"
+    });
+
+    res.status(200).json({ mensaje: "Sesión cerrada correctamente" });
+  } catch (err) {
+    console.error("Error al cerrar sesión:", err);
+    res.status(500).json({ error: "Error interno al cerrar sesión" });
+  }
+});
