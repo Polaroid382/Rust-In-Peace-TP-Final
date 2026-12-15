@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <title>Registrarse | Ludoteca</title>
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+  <body>
+    <main class="login-card">
+      <div class="row links" id="boton_volver">
+        <a href="./login.html">←Volver</a>
+      </div>
+      <p class="brand">Ludoteca</p>
+      <h1>Registrarse</h1>
+      <p class="intro">Crea tu nueva cuenta</p>
+
+      <form class="login" id="login-form">
+        <div class="field">
+          <span class="icon" aria-hidden="true">
+            <img src="../icons/person-icono.svg" alt="" />
+          </span>
+          <input
+            type="text"
+            name="usuario"
+            placeholder="Tu nombre de usuario"
+            aria-label="Usuario"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="field">
+          <span class="icon" aria-hidden="true">
+            <img src="../icons/pass-icono.svg" alt="" />
+          </span>
+          <input
+            type="password"
+            name="contrasena"
+            placeholder="Tu contraseña"
+            aria-label="Contraseña"
+            autocomplete="current-password"
+            id="pass"
+          />
+          <button
+            type="button"
+            class="toggle"
+            id="toggle"
+            aria-label="Mostrar contraseña"
+          >
+            <img src="../icons/pass-novisible-icono.svg" alt="" />
+          </button>
+        </div>
+
+        <div class="row">
+          <button type="submit" class="btn-primary">Registrarse</button>
+        </div>
+
+        <p class="status" id="login-status" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src="../scripts/script_register.js"></script>
+  </body>
+</html>

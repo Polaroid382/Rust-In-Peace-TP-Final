@@ -16,7 +16,7 @@
       <form class="login" id="login-form">
         <div class="field">
           <span class="icon" aria-hidden="true">
-            <img src="../iconos/person-icono.svg" alt="" />
+            <img src="../icons/person-icono.svg" alt="" />
           </span>
           <input
             type="text"
@@ -29,7 +29,7 @@
 
         <div class="field">
           <span class="icon" aria-hidden="true">
-            <img src="../iconos/pass-icono.svg" alt="" />
+            <img src="../icons/pass-icono.svg" alt="" />
           </span>
           <input
             type="password"
@@ -45,7 +45,7 @@
             id="toggle"
             aria-label="Mostrar contraseña"
           >
-            <img src="../iconos/pass-visible-icono.svg" alt="" />
+            <img src="../icons/pass-novisible-icono.svg" alt="" />
           </button>
         </div>
 
@@ -57,14 +57,14 @@
         </div>
 
         <div class="row links">
-          <a href="/registro">Registrarse</a>
-          <a href="/recuperar">Olvidé mi contraseña</a>
+          <a href="/login/register.html">Registrarse</a>
+          <a href="/login/recuperar.html">Olvidé mi contraseña</a>
         </div>
 
         <p class="status" id="login-status" role="status"></p>
       </form>
       <button id="testCookie">Probar cookie.</button>
     </main>
-    <script src="/login/script.js"></script>
+    <script type="module" src="../scripts/script_login.js"></script>
   </body>
 </html>
