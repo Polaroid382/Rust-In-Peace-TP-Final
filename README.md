@@ -6,6 +6,7 @@ Ludoteca Online para tp final intro soft Camejo
 
 - Docker
 - npm
+- bcrypt
 - Express
 - nginx
 - PostgreSQL
@@ -18,8 +19,10 @@ Ludoteca Online para tp final intro soft Camejo
       - git clone "https://github.com/Polaroid382/Rust-In-Peace-TP-Final"
       - cd Rust-In-Peace-TP-Final
 
-- Crear el archivo '.env' en el root del proyecto con las variables que se indican en el archivo '.env.example'.
+- Crear el archivo '.env' en el root del proyecto con las variables que se indican en el archivo '.env.ejemplo'.
 
 - Correr el docker compose
   - Bash:
-    - docker-compose up -d
+    - docker-compose up -d --build
+
+- Acceder a la pagina por medio de la url: http://localhost:(el puerto que hayan seteado en .env)

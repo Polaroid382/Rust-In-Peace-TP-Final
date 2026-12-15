@@ -25,3 +25,19 @@ export async function verificarContrasena(contrasena, storedHash) {
 export function generarToken(bytes = 32) {
   return crypto.randomBytes(bytes).toString("hex");
 } //para usar con las cookies de sesión.
+
+
+export function codigosRecuperacion() {
+  let i = 0;
+  let codigo = "";
+  while (i < 4) {
+    if (i === 0) {
+      codigo = codigo + crypto.randomBytes(8).toString("hex");
+      i = i + 1;
+    } else {
+      codigo = codigo + "-" + crypto.randomBytes(8).toString("hex");
+      i = i + 1;
+    }
+  }
+  return codigo;
+}

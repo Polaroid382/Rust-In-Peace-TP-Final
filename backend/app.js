@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { router } from "./api/endpoints.js";
 
+
 const app = express();
 const port = 3000;
 
