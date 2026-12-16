@@ -43,7 +43,7 @@ function validarEntradaLogin(body) {
   switch (true) {
     case body.nombre === undefined || body.contrasena === undefined:
       return "nombre y contraseña son obligatorios";
-    case typeof body.nombre !== "string" || body.nombre.trim().length < 3 || body.nombre.trim().length > 15:
+    case typeof body.nombre !== "string" || body.nombre.trim().length < 3 || body.nombre.trim().length > 50:
       return "nombre tiene que ser una string de entre 3 y 50 caracteres.";
     case typeof body.contrasena !== "string" || body.contrasena.length < 5 || body.contrasena.length > 72://este 72 sale de bcrypt es el límite de encriptación.
       return "La contraseña tiene que ser una string entre 5 y 72 caracteres";
