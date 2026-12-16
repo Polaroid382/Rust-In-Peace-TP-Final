@@ -1,7 +1,7 @@
 import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
-import { hashearContrasena, generarCodigoRecuperacion } from "../security/crypto.js";
+import { hashearContrasena, generarCodigoRecuperacion, verificarCodigoRecuperacion } from "../security/crypto.js";
 
 
 export const router = express.Router();
@@ -38,7 +38,7 @@ async function validarCookie(cookie) {
 
 function validarEntradaLogin(body) {
   if (body === undefined) {
-    return "Faltó el body";
+    return "No se recibió el cuerpo de la solicitud.";
  }
   switch (true) {
     case body.nombre === undefined || body.contrasena === undefined:
@@ -181,3 +181,67 @@ router.post("/registrar", async (req, res) => {
     }
   }
 })
+
+
+//Recuperar contraseña.
+
+router.post("/recuperar", async (req, res) => {
+
+  switch (true) {
+    case req.body === undefined:
+      res.status(400).send("No se recibió el cuerpo de la solicitud.");
+      return;
+    case req.body.nombre === undefined:
+      res.status(400).send("El nombre de usuario es obligatorio.");
+      return;
+    case typeof req.body.nombre !== "string" || req.body.nombre.trim().length < 3 || req.body.nombre.trim().length > 50:
+      res.status(400).send("El nombre de usuario debe ser una cadena de entre 3 y 50 caracteres.");
+      return;
+    default: break;
+  }
+  const usuario = req.body.nombre.trim();
+  try {
+    const respuestaDB = await db.query(
+      `SELECT hash_codigo_recuperacion FROM users WHERE nombre = $1`,[usuario]
+    );
+    if (respuestaDB.rowCount === 0) {
+      res.status(404).json({mensaje:"El usuario no existe."});
+      return;
+    }
+    res.status(200).json({ mensaje: "Usuario encontrado.", nombre: usuario});
+  } catch (error){
+    res.status(500).json({ mensaje: `Error interno del servidor: ${error.message}` });
+  }
+});
+
+router.post("/verificar", async (req, res) => {
+
+  switch (true) {
+    case req.body === undefined:
+      res.status(400).send("No se recibió el cuerpo de la solicitud.");
+      return;
+    case req.body.codigo === undefined:
+      res.status(400).send("El codigo de recuperación es obligatorio.");
+      return;
+    case typeof req.body.codigo !== "string" || req.body.codigo.trim().length < 67 || req.body.codigo.trim().length > 67:
+      res.status(400).send("El codigo de recuperación debe ser una cadena de entre 67 caracteres.");
+      return;
+    default: break;
+  }
+  const usuario = req.body.nombre.trim();
+  const codigoRecuperacion = req.body.codigo.trim();
+  try {
+    const respuestaDB = await db.query(
+      `SELECT hash_codigo_recuperacion FROM users WHERE nombre = $1`,[usuario]
+    );
+    const hashAlmacenado = respuestaDB.rows[0].hash_codigo_recuperacion;
+    verificarCodigoRecuperacion(codigoRecuperacion, hashAlmacenado)
+    if (respuestaDB.rowCount === 0) {
+      res.status(404).json({mensaje:"El usuario no existe."});
+      return;
+    }
+    res.status(200).json({ mensaje: "Codigo verificado exitosamente. Proceda al cambio de contraseña", nombre: usuario});
+  } catch (error){
+    res.status(500).json({ mensaje: `Error interno del servidor: ${error.message}` });
+  }
+});
