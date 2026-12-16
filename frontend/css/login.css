@@ -110,6 +110,10 @@ button:focus-visible {
   font-size: 0.9rem;
 }
 
+.estado-copiado.is-success {
+  color: #8ee6a1;
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 30px 24px;
@@ -215,4 +219,85 @@ main {
 
 #boton_volver {
   margin-bottom: 10px;
+}
+
+/*
+  Css modal registro
+*/
+.ventana-recuperacion {
+  width: min(100%, 420px);
+  padding: 36px;
+  border: 1px solid #ffffff26;
+  border-radius: 20px;
+  background: #211e2c;
+  color: #f7f4ff;
+  box-shadow: 0 24px 70px #080710b3;
+}
+
+.ventana-recuperacion::backdrop {
+  background: rgba(8, 7, 16, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.ventana-recuperacion h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.intro-ventana {
+  margin: 10px 0 20px;
+}
+
+.caja-codigo-recuperacion {
+  padding: 16px;
+  border: 1px dashed #b894ff80;
+  border-radius: 12px;
+  background: #171522;
+  text-align: center;
+}
+
+.caja-codigo-recuperacion code {
+  color: #c4a7ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  word-break: break-all;
+}
+
+.estado-copiado {
+  margin-top: 12px;
+  color: #8be9a8;
+}
+
+.acciones-ventana {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.boton-secundario {
+  background: #2e293d;
+  color: #f7f4ff;
+  border: 1px solid #ffffff24;
+}
+
+.boton-secundario:hover {
+  background: #3a344d;
+}
+
+@media (max-width: 480px) {
+  .ventana-recuperacion {
+    padding: 28px 22px;
+  }
+}
+#boton-continuar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#boton-continuar:disabled:hover {
+  background: #a982f5;
+  transform: none;
 }

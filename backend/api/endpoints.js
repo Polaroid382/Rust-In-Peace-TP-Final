@@ -1,11 +1,12 @@
 import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
+import { hashearContrasena, generarCodigoRecuperacion } from "../security/crypto.js";
 
 
 export const router = express.Router();
 
-export async function validarCookie(cookie) {
+async function validarCookie(cookie) {
   const token = cookie.tokenSesion;
   console.log(cookie)
   if (token === undefined) {
@@ -35,34 +36,17 @@ export async function validarCookie(cookie) {
   return sesion;
 };
 
-export async function registrarUsuario(nombre, contrasena) {
-  try {
-    const hash = hashearContrasena(contrasena);
-    await db.query(
-      `INSERT INTO users (nombre, pass_hash)
-        VALUES ($1,$2)`, [nombre, hash]
-  )
-  } catch (err) {
-    switch (err.cause) {
-      case "PASS_TOO_LONG": return err.message;
-      case "PASS_TOO_SHORT": return err.message;
-      case "INVALID_PASS_TYPE": return err.message;
-      default : return err.message
-    }
-  };
- }
-
 function validarEntradaLogin(body) {
   if (body === undefined) {
     return "Faltó el body";
  }
   switch (true) {
     case body.nombre === undefined || body.contrasena === undefined:
-      return "nombre y contraseña son obligatorios";
+      return "Nombre y contraseña son obligatorios";
     case typeof body.nombre !== "string" || body.nombre.trim().length < 3 || body.nombre.trim().length > 50:
-      return "nombre tiene que ser una string de entre 3 y 50 caracteres.";
-    case typeof body.contrasena !== "string" || body.contrasena.length < 5 || body.contrasena.length > 72:
-      return "La contraseña tiene que ser una string entre 5 y 72 caracteres";
+      return "El nombre tiene que ser un texto entre 3 y 50 caracteres.";
+    case typeof body.contrasena !== "string" || body.contrasena.length < 5 || body.contrasena.length > 72://este 72 sale de bcrypt es el límite de encriptación.
+      return "La contraseña tiene que ser un texto entre 5 y 72 caracteres";
     case true: return null;
   }
 }
@@ -160,3 +144,40 @@ router.post("/logout", async (req, res) => {
     res.status(500).json({ error: "Error interno al cerrar sesión" });
   }
 });
+
+//Registro de nuevos usuarios
+
+async function registrarUsuario(nombre, contrasena) {
+  const hashContrasena = await hashearContrasena(contrasena);
+  const codigoRecuperacion = generarCodigoRecuperacion();
+  const hashRecuperacion = await hashearContrasena(codigoRecuperacion);
+    const resultado = await db.query(
+      `INSERT INTO users (nombre, pass_hash, hash_codigo_recuperacion)
+        VALUES ($1,$2,$3)
+        RETURNING nombre`, [nombre, hashContrasena, hashRecuperacion]
+    );
+    if (resultado.rowCount !== 0) {
+      return { nombre: resultado.rows[0].nombre , codigo: codigoRecuperacion };
+    }
+}
+
+router.post("/registrar", async (req, res) => {
+  const nuevoUsuario = req.body;
+  const validacion = validarEntradaLogin(nuevoUsuario);
+  if (validacion !== null) {
+    res.status(400).send(validacion);
+    return;
+  }
+  try {
+    const nuevoUsuarioJSON = await registrarUsuario(nuevoUsuario.nombre, nuevoUsuario.contrasena);
+    res.status(201).json({ mensaje : `Usuario ${nuevoUsuarioJSON.nombre} registrado correctamente.`, codigo: nuevoUsuarioJSON.codigo });
+  } catch (err) {
+    switch (true) {
+      case err.code === "23505":
+        res.status(409).send("El nombre de usuario ya está en uso.");
+        break;
+      default:
+        res.status(500).send(`Error interno del servidor: ${err.message}`);
+    }
+  }
+})
