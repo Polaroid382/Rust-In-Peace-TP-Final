@@ -7,6 +7,8 @@
     <title>Principal | Ludoteca</title>
     <link rel="stylesheet" href="../css/landing.css" />
     <link rel="stylesheet" href="../css/catalog.css" />
+    <!-- NUEVO: estilos del formulario y de los botones de agregar/editar -->
+    <link rel="stylesheet" href="../css/catalog-form.css" />
   </head>
   <body>
     <header id="site-header"></header>
@@ -16,30 +18,41 @@
           <h1 class="page-title">Catálogo de Juegos</h1>
           <p class="page-subtitle" id="subtitle"></p>
         </div>
-        <div class="catalog-search">
-          <svg
-            aria-hidden="true"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#BDB3CE"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            id="search-input"
-            type="search"
-            aria-label="Buscar juegos"
-            placeholder="Buscar por nombre"
-          />
+        <!-- NUEVO: el buscador ahora va dentro de .page-tools, junto al botón -->
+        <div class="page-tools">
+          <div class="catalog-search">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#BDB3CE"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              aria-label="Buscar juegos"
+              placeholder="Buscar por nombre"
+            />
+          </div>
+          <!-- NUEVO: solo se muestra si hay sesión iniciada (lo activa catalog.js) -->
+          <button type="button" class="btn-accent" id="add-game-btn" hidden>
+            + Agregar juego
+          </button>
         </div>
       </div>
 
-      <section class="chips" id="filters" aria-label="Filtros"></section>
+      <section
+        class="chips"
+        id="filters"
+        aria-label="Filtrar por editorial"
+      ></section>
 
       <section class="games-grid" id="games-grid" aria-live="polite"></section>
 
@@ -49,35 +62,107 @@
       </section>
     </main>
     <footer class="footer">Rust-in-Peace · tu ludoteca online</footer>
+
+    <!-- NUEVO: formulario para agregar y editar juegos -->
+    <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title">
+      <form id="game-form" novalidate>
+        <h2 id="dialog-title">Agregar juego</h2>
+
+        <label class="field">
+          <span>Nombre</span>
+          <input name="nombre" type="text" maxlength="50" required />
+        </label>
+
+        <label class="field">
+          <span>Editorial</span>
+          <select name="editorial_id" id="editorial-select" required></select>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Año de lanzamiento</span>
+            <input
+              name="anio_lanzamiento"
+              type="number"
+              min="1000"
+              max="2100"
+              step="1"
+            />
+          </label>
+          <label class="field">
+            <span>Diseñador</span>
+            <input name="diseniador" type="text" maxlength="50" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Jugadores (mín.)</span>
+            <input
+              name="min_jugadores"
+              type="number"
+              min="1"
+              step="1"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>Jugadores (máx.)</span>
+            <input
+              name="max_jugadores"
+              type="number"
+              min="1"
+              step="1"
+              required
+            />
+          </label>
+          <label class="field">
+            <span>Puntos de victoria</span>
+            <input name="puntos_victoria" type="number" min="0" step="1" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Descripción</span>
+          <textarea name="descripcion" rows="3" maxlength="2000"></textarea>
+        </label>
+
+        <label class="field-check">
+          <input name="admite_empate" type="checkbox" />
+          <span>Admite empate</span>
+        </label>
+
+        <label class="field">
+          <span>Portada (JPG, PNG o WEBP, hasta 3 MB)</span>
+          <input
+            name="portada"
+            id="cover-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+          />
+        </label>
+        <img
+          id="cover-preview"
+          class="cover-preview"
+          alt="Vista previa de la portada"
+          hidden
+        />
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancel-btn">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-accent" id="save-btn">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
     <script type="module" src="../scripts/script_landing.js"></script>
     <script type="module" src="../scripts/config.js"></script>
     <script type="module" src="../scripts/catalog.js"></script>
   </body>
 </html>
-<!-- <!DOCTYPE html>
-<html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#171522" />
-        <title>Principal | Ludoteca</title>
-        <link rel="stylesheet" href="../css/landing.css">
-    </head>
-    <body>
-      <header id="site-header"></header>
-        <main>
-          <h1>Catalogo de Juegos</h1>
-          <h2>moscaico de ejemplo</h2>
-          <section class="games-grid" id="games-grid" aria-live="polite">
-            <div class="games-card">
-              <img src="../img(prueba)/images.jpeg" alt="">
-            </div>
-          </section>
-        </main>
-        <footer>
-
-        </footer>
-    <script type="module" src="../scripts/script_landing.js"></script>
-    <script type="module" src="../scripts/config.js"></script>
-  </body>
-</html> -->

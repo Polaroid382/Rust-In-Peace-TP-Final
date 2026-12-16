@@ -1,0 +1,153 @@
+/* Estilos del formulario de alta/edicion y de los botones nuevos. Se carga despues de catalog.css. */
+
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-accent {
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-accent:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-ghost {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Editar / Eliminar en cada tarjeta */
+.game-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.game-link {
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-soft);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-link:hover {
+  text-decoration: underline;
+}
+
+.game-link.is-danger {
+  color: #ff9b8f;
+}
+
+/* Ventana del formulario */
+.game-dialog {
+  width: min(520px, 92vw);
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.game-dialog::backdrop {
+  background: rgba(10, 8, 16, 0.72);
+}
+
+.game-dialog h2 {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.field input,
+.field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.field input[type='file'] {
+  padding: 10px 12px;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.cover-preview {
+  display: block;
+  width: 120px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.form-error {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 120, 100, 0.14);
+  color: #ffb3a8;
+  font-size: 14px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
