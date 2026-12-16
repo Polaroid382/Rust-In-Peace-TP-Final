@@ -4,12 +4,12 @@ async function cargarPerfilUsuario() {
   try {
     const respuesta = await fetch(`${window.BASE_URL}/perfil`, {
       method: "GET",
-      credentials: "include"
+      credentials: "include",
     });
 
     if (respuesta.ok) {
       const datos = await respuesta.json();
-      
+
       userProfileDiv.innerHTML = `
         <div class="dropdown-usuario">
           <span id="btn-usuario" class="nombre-usuario">${datos.nombre} ▾</span>
@@ -36,34 +36,32 @@ async function cargarPerfilUsuario() {
       });
 
       // Cierra sesion la toca el boton
-     btnCerrarSesion.addEventListener("click", async () => {
-      try {
-        const res = await fetch(`${window.BASE_URL}/logout`, {
-          method: "POST",
-          credentials: "include"
-        });
+      btnCerrarSesion.addEventListener("click", async () => {
+        try {
+          const res = await fetch(`${window.BASE_URL}/logout`, {
+            method: "POST",
+            credentials: "include",
+          });
 
-        if (res.ok) {
-          window.location.reload(); // Recarga y vuelve a mostrar Iniciar Sesión / Registrate!
+          if (res.ok) {
+            window.location.reload(); // Recarga y vuelve a mostrar Iniciar Sesión / Registrate!
+          }
+        } catch (error) {
+          console.error("Error al intentar cerrar sesión:", error);
         }
-      } catch (error) {
-        console.error("Error al intentar cerrar sesión:", error);
-      }
-    });
-
+      });
     } else {
-      
       userProfileDiv.innerHTML = `
         <a href="/inicio">Iniciar Sesión</a>
-        <a href="/registros">Registrate!</a>
+        <a href="/registros">Registrate</a>
       `;
     }
   } catch (error) {
     console.error("Error al verificar sesión:", error);
-   
+
     userProfileDiv.innerHTML = `
       <a href="/inicio">Iniciar Sesión</a>
-      <a href="/registros">Registrate!</a>
+      <a href="/registros">Registrate</a>
     `;
   }
 }
