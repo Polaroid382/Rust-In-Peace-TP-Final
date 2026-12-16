@@ -110,6 +110,10 @@ button:focus-visible {
   font-size: 0.9rem;
 }
 
+.estado-copiado.is-success {
+  color: #8ee6a1;
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 30px 24px;

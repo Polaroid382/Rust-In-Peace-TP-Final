@@ -67,18 +67,38 @@ const botonContinuar = document.getElementById("boton-continuar");
 function mostrarVentanaCodigoRecuperacion(codigo) {
   elementoCodigo.textContent = codigo;
   estadoCopiado.textContent = "";
+  estadoCopiado.classList.remove("is-success");
+  botonContinuar.disabled = true;
   ventanaCodigoRecuperacion.showModal();
 }
+
+function confirmarCodigoCopiado() {
+  estadoCopiado.textContent = "¡Código copiado!";
+  estadoCopiado.classList.add("is-success");
+  botonContinuar.disabled = false;
+}
+
+document.addEventListener("copy", () => {
+  const seleccion = window.getSelection();
+  const codigo = elementoCodigo.textContent;
+
+  if (
+    ventanaCodigoRecuperacion.open &&
+    codigo &&
+    seleccion?.toString().includes(codigo)
+  ) {
+    confirmarCodigoCopiado();
+  }
+});
 
 botonCopiar.addEventListener("click", async () => {
   const codigo = elementoCodigo.textContent;
   try {
     await navigator.clipboard.writeText(codigo);
-    estadoCopiado.textContent = "¡Código copiado al portapapeles!";
-    botonContinuar.disabled = false;
+    confirmarCodigoCopiado();
   } catch {
-    estadoCopiado.textContent = "No se pudo copiar automáticamente; seleccioná el código manualmente.";
-    botonContinuar.disabled = false;
+    estadoCopiado.textContent = "No se pudo copiar automáticamente; seleccioná el código y copialo manualmente.";
+    estadoCopiado.classList.remove("is-success");
   }
 });
 
