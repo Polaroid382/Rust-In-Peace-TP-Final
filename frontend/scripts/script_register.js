@@ -3,6 +3,7 @@ import { activarToggle } from "./funciones_compartidas.js";
 const pass = document.getElementById("pass");
 const toggle = document.getElementById("toggle");
 const form = document.getElementById("register-form");
+const statusRegistro = document.getElementById("login-status");
 
 activarToggle(pass, toggle);
 const botonVolver = document.getElementById("Volver");
@@ -20,6 +21,8 @@ form.addEventListener("submit", async (event) => {
   const inputNombre = event.target.usuario.value;
   const inputContrasena = event.target.contrasena.value;
 
+  statusRegistro.textContent = "Creando cuenta...";
+
   try {
     const res = await fetch("http://localhost:3000/registrar", {
       method: "POST",
@@ -32,17 +35,26 @@ form.addEventListener("submit", async (event) => {
       }),
     });
 
-    const respuesta = await res.json();
+    const cuerpo = await res.text();
 
     if (!res.ok) {
-      throw new Error(respuesta.error || "No se pudo registrar el usuario.");
+      statusRegistro.textContent = cuerpo || "No se pudo registrar el usuario.";
+      return;
     }
 
+    let respuesta;
+    try {
+      respuesta = JSON.parse(cuerpo);
+    } catch {
+      statusRegistro.textContent = "El servidor devolvió una respuesta inválida.";
+      return;
+    }
+
+    statusRegistro.textContent = "";
     mostrarVentanaCodigoRecuperacion(respuesta.codigo)
 
-    console.log("Respuesta del servidor:", respuesta.nombre, respuesta.codigo);
-  } catch (error) {
-    console.log(error.message);
+  } catch {
+    statusRegistro.textContent = "No se pudo conectar con el servidor.";
   }
 });
 
