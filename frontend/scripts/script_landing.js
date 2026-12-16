@@ -68,4 +68,21 @@ async function cargarPerfilUsuario() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", cargarPerfilUsuario);
+async function cargarHeader() {
+  const header = document.getElementById("site-header");
+  if (!header) return;
+
+  const respuesta = await fetch("/landing/header.html");
+  if (!respuesta.ok) {
+    throw new Error(`No se pudo cargar el encabezado: ${respuesta.status}`);
+  }
+
+  header.innerHTML = await respuesta.text();
+  await cargarPerfilUsuario();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  cargarHeader().catch((error) => {
+    console.error("Error al cargar el encabezado:", error);
+  });
+});
