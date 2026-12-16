@@ -32,10 +32,50 @@ form.addEventListener("submit", async (event) => {
       }),
     });
 
-    const mensaje = await res.text();
+    const respuesta = await res.json();
 
-    console.log("Respuesta del servidor:", mensaje);
+    if (!res.ok) {
+      throw new Error(respuesta.error || "No se pudo registrar el usuario.");
+    }
+
+    mostrarVentanaCodigoRecuperacion(respuesta.codigo)
+
+    console.log("Respuesta del servidor:", respuesta.nombre, respuesta.codigo);
   } catch (error) {
     console.log(error.message);
   }
+});
+
+const ventanaCodigoRecuperacion = document.getElementById("ventana-recuperacion");
+const elementoCodigo = document.getElementById("valor-codigo-recuperacion");
+const botonCopiar = document.getElementById("boton-copiar-codigo");
+const estadoCopiado = document.getElementById("estado-copiado");
+const botonContinuar = document.getElementById("boton-continuar");
+
+function mostrarVentanaCodigoRecuperacion(codigo) {
+  elementoCodigo.textContent = codigo;
+  estadoCopiado.textContent = "";
+  ventanaCodigoRecuperacion.showModal();
+}
+
+botonCopiar.addEventListener("click", async () => {
+  const codigo = elementoCodigo.textContent;
+  try {
+    await navigator.clipboard.writeText(codigo);
+    estadoCopiado.textContent = "¡Código copiado al portapapeles!";
+    botonContinuar.disabled = false;
+  } catch {
+    estadoCopiado.textContent = "No se pudo copiar automáticamente; seleccioná el código manualmente.";
+    botonContinuar.disabled = false;
+  }
+});
+
+botonContinuar.addEventListener("click", () => {
+  if (botonContinuar.disabled) return;
+  ventanaCodigoRecuperacion.close();
+  window.location.href = "/inicio";
+});
+
+ventanaCodigoRecuperacion.addEventListener("cancel", (evento) => {
+  evento.preventDefault();
 });

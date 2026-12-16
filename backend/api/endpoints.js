@@ -1,12 +1,12 @@
 import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
-import { hashearContrasena } from "../security/crypto.js";
+import { hashearContrasena, generarCodigoRecuperacion } from "../security/crypto.js";
 
 
 export const router = express.Router();
 
-export async function validarCookie(cookie) {
+async function validarCookie(cookie) {
   const token = cookie.tokenSesion;
   console.log(cookie)
   if (token === undefined) {
@@ -35,32 +35,6 @@ export async function validarCookie(cookie) {
 
   return sesion;
 };
-
-export async function registrarUsuario(nombre, contrasena) {
-  const hash = await hashearContrasena(contrasena);
-  try {
-    const resultado = await db.query(
-      `INSERT INTO users (nombre, pass_hash)
-        VALUES ($1,$2)
-        RETURNING nombre`, [nombre, hash]
-    );
-    if (resultado.rowCount !== 0) {
-      return resultado.rows[0].nombre;
-    }
-  } catch (err) {
-    if (err.code === "23505") {
-      return res.status(409).json({
-        error: "El nombre de usuario ya está en uso.",
-        mensaje: err.message
-      });
-    }
-    return res.status(500).json({
-      error: "No se pudo registrar el usuario, error interno del servidor.",
-      mensaje: err.message,
-      codigo: err.code
-    });
-  }
-}
 
 function validarEntradaLogin(body) {
   if (body === undefined) {
@@ -171,6 +145,22 @@ router.post("/logout", async (req, res) => {
   }
 });
 
+//Registro de nuevos usuarios
+
+async function registrarUsuario(nombre, contrasena) {
+  const hashContrasena = await hashearContrasena(contrasena);
+  const codigoRecuperacion = generarCodigoRecuperacion();
+  const hashRecuperacion = await hashearContrasena(codigoRecuperacion);
+    const resultado = await db.query(
+      `INSERT INTO users (nombre, pass_hash, hash_codigo_recuperacion)
+        VALUES ($1,$2,$3)
+        RETURNING nombre`, [nombre, hashContrasena, hashRecuperacion]
+    );
+    if (resultado.rowCount !== 0) {
+      return { nombre: resultado.rows[0].nombre , codigo: codigoRecuperacion };
+    }
+}
+
 router.post("/registrar", async (req, res) => {
   const nuevoUsuario = req.body;
   const validacion = validarEntradaLogin(nuevoUsuario);
@@ -179,9 +169,15 @@ router.post("/registrar", async (req, res) => {
     return;
   }
   try {
-    const usuarioNuevo = await registrarUsuario(nuevoUsuario.nombre, nuevoUsuario.contrasena);
-    res.status(201).send(`Usuario ${usuarioNuevo} registrado correctamente.`);
-  } catch(err) {
-    res.status(500).send(`Error interno del servidor: ${err.message}`);
+    const nuevoUsuarioJSON = await registrarUsuario(nuevoUsuario.nombre, nuevoUsuario.contrasena);
+    res.status(201).json({ mensaje : `Usuario ${nuevoUsuarioJSON.nombre} registrado correctamente.`, codigo: nuevoUsuarioJSON.codigo });
+  } catch (err) {
+    switch (true) {
+      case err.code === "23505":
+        res.status(409).send("El nombre de usuario ya está en uso.");
+        break;
+      default:
+        res.status(500).send(`Error interno del servidor: ${err.message}`);
+    }
   }
 })

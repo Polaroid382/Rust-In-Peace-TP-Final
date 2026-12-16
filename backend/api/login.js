@@ -1,5 +1,5 @@
 import { db } from "../db/pool.js";
-import { generarToken, verificarContrasena, codigosRecuperacion } from "../security/crypto.js";
+import { generarToken, verificarContrasena } from "../security/crypto.js";
 
 export const DURACION_RECORDARME_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
 const DURACION_CORTA_MS = 1000 * 60 * 60 * 12; // 12 horas

@@ -19,7 +19,7 @@ export function generarToken(bytes = 32) {
 } //para usar con las cookies de sesión.
 
 
-export function codigosRecuperacion() {
+export function generarCodigoRecuperacion() {
   let i = 0;
   let codigo = "";
   while (i < 4) {
