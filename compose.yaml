@@ -41,9 +41,12 @@ services:
       DB_SSL: ${DB_SSL:-false}
     ports:
       - "3000:3000"
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   postgres_data:
+  uploads_data:
