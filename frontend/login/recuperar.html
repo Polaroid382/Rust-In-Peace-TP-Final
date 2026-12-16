@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <title>Registrarse | Ludoteca</title>
+    <link rel="stylesheet" href="../css/login.css" />
+  </head>
+  <body>
+    <main class="login-card">
+      <div class="row links" id="boton_volver">
+        <a href="/inicio" id = "Volver">←Volver</a>
+      </div>
+      <p class="brand">Ludoteca</p>
+      <h1>Recuperar cuenta</h1>
+      <p class="intro">Recupera tu usuario</p>
+
+      <form class="login" id="login-form">
+        <div class="field">
+          <span class="icon" aria-hidden="true">
+            <img src="../icons/person-icono.svg" alt="" />
+          </span>
+          <input
+            type="text"
+            name="usuario"
+            placeholder="Tu nombre de usuario"
+            aria-label="Usuario"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="row">
+          <button type="submit" class="btn-primary">Recuperar</button>
+        </div>
+
+        <p class="status" id="login-status" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src=""></script>
+  </body>
+</html>
