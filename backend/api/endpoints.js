@@ -9,12 +9,12 @@ export async function validarCookie(cookie) {
   const token = cookie.tokenSesion;
   console.log(cookie)
   if (token === undefined) {
-    throw new Error("No se recibió la cookie de sesión.");
+    throw new Error("No se recibió la cookie de sesión.", { cause: "NO_COOKIE" });
     //Si no hay cookie de sesión hay que manejarlo acá
   }
   const fecha = Date.now();//si la cookie existe en la db con esto valido q no haya expirado.
   const resultado = await db.query(
-    `SELECT s.user_id, s.expira_en, u.nombre 
+    `SELECT s.user_id, s.expira_en, u.nombre
      FROM sesiones s
      JOIN users u ON s.user_id = u.user_id
      WHERE s.token = $1`,
@@ -110,13 +110,17 @@ router.get("/perfil", async (req, res) => {
   } catch (err) {
     switch (err.cause) {
       case "NO_COOKIE":
+        res.status(401)
+          .json({ logueado: false, mensaje: "No se recibió la cookie de sesión." });
+        return;
       case "INVALID_COOKIE":
-        res.status(401).json({ logueado: false });
+        res.status(401)
+          .json({ logueado: false, mensaje: "La cookie de sesión no es válida." });
         return;
       case "EXPIRED_COOKIE":
         res.status(401)
-           .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
-           .json({ logueado: false });
+          .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
+          .json({ logueado: false, mensaje: "La cookie de sesión ha expirado." });
         return;
       default:
         res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
