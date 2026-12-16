@@ -1,4 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <title>Principal | Ludoteca</title>
+    <link rel="stylesheet" href="../css/landing.css" />
+    <link rel="stylesheet" href="../css/catalog.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+    <main class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Catálogo de Juegos</h1>
+          <p class="page-subtitle" id="subtitle"></p>
+        </div>
+        <div class="catalog-search">
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#BDB3CE"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            aria-label="Buscar juegos"
+            placeholder="Buscar por nombre"
+          />
+        </div>
+      </div>
+
+      <section class="chips" id="filters" aria-label="Filtros"></section>
+
+      <section class="games-grid" id="games-grid" aria-live="polite"></section>
+
+      <section class="catalog-empty" id="empty" hidden>
+        <h2>No encontramos juegos con ese filtro</h2>
+        <p>Probá con otro nombre o volvé a la categoría Todos.</p>
+      </section>
+    </main>
+    <footer class="footer">Rust-in-Peace · tu ludoteca online</footer>
+    <script type="module" src="../scripts/script_landing.js"></script>
+    <script type="module" src="../scripts/config.js"></script>
+    <script type="module" src="../scripts/catalog.js"></script>
+  </body>
+</html>
+<!-- <!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="UTF-8">
@@ -24,4 +80,4 @@
     <script type="module" src="../scripts/script_landing.js"></script>
     <script type="module" src="../scripts/config.js"></script>
   </body>
-</html>
+</html> -->
