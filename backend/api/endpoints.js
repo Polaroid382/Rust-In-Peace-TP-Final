@@ -9,14 +9,17 @@ export async function validarCookie(cookie) {
   const token = cookie.tokenSesion;
   console.log(cookie)
   if (token === undefined) {
-    throw new Error("No se recibió la cookie de sesión.");
+    throw new Error("No se recibió la cookie de sesión.", { cause: "NO_COOKIE" });
     //Si no hay cookie de sesión hay que manejarlo acá
   }
   const fecha = Date.now();//si la cookie existe en la db con esto valido q no haya expirado.
   const resultado = await db.query(
-    "SELECT user_id, expira_en FROM sesiones WHERE token = $1",
+    `SELECT s.user_id, s.expira_en, u.nombre
+     FROM sesiones s
+     JOIN users u ON s.user_id = u.user_id
+     WHERE s.token = $1`,
     [token]
-    //me traigo la cookie de la db
+    //me traigo la cookie de la db y el nombre del usuario
   );
 
   if (resultado.rowCount === 0) {
@@ -28,6 +31,8 @@ export async function validarCookie(cookie) {
     await db.query("DELETE FROM sesiones WHERE token = $1", [token])
     throw new Error("La cookie de sesión ha expirado.", { cause: "EXPIRED_COOKIE" });
   }
+
+  return sesion;
 };
 
 export async function registrarUsuario(nombre, contrasena) {
@@ -105,3 +110,53 @@ router.get("/", async (req, res) => {
   }
   res.status(200).send("Cookie recibida correctamente.");
 })
+
+// Valida la cookie de sesión en la DB y devuelve el nombre del usuario si está autenticado
+router.get("/perfil", async (req, res) => {
+  try {
+    const sesion = await validarCookie(req.cookies);
+    res.status(200).json({ logueado: true, nombre: sesion.nombre });
+  } catch (err) {
+    switch (err.cause) {
+      case "NO_COOKIE":
+        res.status(401)
+          .json({ logueado: false, mensaje: "No se recibió la cookie de sesión." });
+        return;
+      case "INVALID_COOKIE":
+        res.status(401)
+          .json({ logueado: false, mensaje: "La cookie de sesión no es válida." });
+        return;
+      case "EXPIRED_COOKIE":
+        res.status(401)
+          .cookie("tokenSesion", "", { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" })
+          .json({ logueado: false, mensaje: "La cookie de sesión ha expirado." });
+        return;
+      default:
+        res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+        return;
+    }
+  }
+});
+
+router.post("/logout", async (req, res) => {
+  const token = req.cookies?.tokenSesion;
+
+  try {
+    //Si existe un token, lo borra de la base de datos
+    if (token) {
+      await db.query("DELETE FROM sesiones WHERE token = $1", [token]);
+    }
+
+    //Elimina la cookie usando las mismas opciones con las que fue creada
+    res.clearCookie("tokenSesion", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/"
+    });
+
+    res.status(200).json({ mensaje: "Sesión cerrada correctamente" });
+  } catch (err) {
+    console.error("Error al cerrar sesión:", err);
+    res.status(500).json({ error: "Error interno al cerrar sesión" });
+  }
+});
