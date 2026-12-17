@@ -42,6 +42,7 @@ form.addEventListener("submit", async (event) => {
 
     if (res.ok) {
       mostrarEstado(mensaje || "Sesión iniciada correctamente.", true);
+      window.location.assign("/");
     } else {
       mostrarEstado(mensaje || "No se pudo iniciar sesión.", false);
     }

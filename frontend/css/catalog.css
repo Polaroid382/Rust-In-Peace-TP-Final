@@ -1,0 +1,335 @@
+/* Se carga DESPUES de landing.css. Todo lo nuevo usa clases propias para no chocar con tus estilos. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --bg: #171522;
+  --nav: #24193a;
+  --surface: #211833;
+  --text: #f3ede6;
+  --muted: #bdb3ce;
+  --accent: #b94e24;
+  --accent-soft: #f2a27f;
+  --accent-tint: rgba(185, 78, 36, 0.2);
+  --border: rgba(255, 255, 255, 0.14);
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  background:
+    radial-gradient(
+      900px 480px at 12% -4%,
+      rgba(138, 63, 160, 0.28),
+      transparent 62%
+    ),
+    var(--bg);
+  color: var(--text);
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* ---------- Header (lo genera tu script: aca solo colores) ---------- */
+#site-header {
+  background: var(--nav);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+#site-header a {
+  color: #d8cfe6;
+  text-decoration: none;
+}
+
+#site-header a:hover {
+  color: #fff;
+}
+
+/* ---------- Pagina ---------- */
+main.page {
+  width: 100%;
+  max-width: 1344px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 48px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1.1;
+  text-align: left;
+  color: var(--text);
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+footer.footer {
+  margin-top: auto;
+  padding: 24px 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #a99ebd;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---------- Buscador ---------- */
+.catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.catalog-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.catalog-search input::placeholder {
+  color: #a99ebd;
+}
+
+/* ---------- Filtros ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: #e4def0;
+}
+
+.chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Grilla (el id le gana a las reglas de tu .games-grid) ---------- */
+#games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 32px 24px;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.18s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+}
+
+.game-cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.game-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.game-rating {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: rgba(20, 16, 28, 0.86);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.game-fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.game-fav span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(20, 16, 28, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-quick {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.game-card:hover .game-quick,
+.game-card:focus-within .game-quick {
+  opacity: 1;
+  transform: none;
+}
+
+.game-add {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.game-meta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.game-tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--accent-tint);
+  color: #ffc3a6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Estado vacio ---------- */
+.catalog-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  text-align: center;
+}
+
+.catalog-empty h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+
+.catalog-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .game-quick {
+    transition: none;
+  }
+  .game-card:hover {
+    transform: none;
+  }
+}

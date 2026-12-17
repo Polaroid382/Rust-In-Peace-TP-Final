@@ -78,6 +78,19 @@ input:focus {
   box-shadow: 0 0 0 3px #b894ff30;
 }
 
+input:autofill,
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:active,
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #fff !important;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #16151f inset !important;
+}
+
 button {
   min-height: 48px;
   margin-top: 4px;
@@ -220,7 +233,9 @@ main {
 #boton_volver {
   margin-bottom: 10px;
 }
-
+#boton_volver a:hover {
+  cursor: pointer;
+}
 /*
   Css modal registro
 */

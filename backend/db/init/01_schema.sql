@@ -24,7 +24,8 @@ CREATE TABLE juegos (
     max_jugadores INTEGER NOT NULL,
     decripcion TEXT,
     puntos_victoria INTEGER,
-    admite_empate BOOLEAN
+    admite_empate BOOLEAN,
+    portada VARCHAR(255)
 );
 
 CREATE TABLE calficaciones_juegos (

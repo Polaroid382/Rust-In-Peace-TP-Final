@@ -10,7 +10,7 @@
   <body>
     <main class="login-card">
       <div class="row links" id="boton_volver">
-        <a id = "Volver">←Volver</a>
+        <a id="Volver">←Volver</a>
       </div>
       <p class="brand">Ludoteca</p>
       <h1>Registrarse</h1>
@@ -27,6 +27,8 @@
             placeholder="Tu nombre de usuario"
             aria-label="Usuario"
             autocomplete="username"
+            maxlength="50"
+            spellcheck="false"
           />
         </div>
 
@@ -41,6 +43,8 @@
             aria-label="Contraseña"
             autocomplete="current-password"
             id="pass"
+            maxlength="72"
+            spellcheck="false"
           />
           <button
             type="button"
@@ -60,18 +64,28 @@
       </form>
     </main>
 
-    <dialog id="ventana-recuperacion" class="ventana-recuperacion" aria-labelledby="titulo-recuperacion">
-          <p class="brand">Ludoteca</p>
-          <h2 id="titulo-recuperacion">Código de recuperación</h2>
-          <p class="intro intro-ventana">
-            Este código se muestra una sola vez, te lo vamos a pedir si olvidás tu contraseña para cambiarla.
-          </p>
+    <dialog
+      id="ventana-recuperacion"
+      class="ventana-recuperacion"
+      aria-labelledby="titulo-recuperacion"
+    >
+      <p class="brand">Ludoteca</p>
+      <h2 id="titulo-recuperacion">Código de recuperación</h2>
+      <p class="intro intro-ventana">
+        Este código se muestra una sola vez, te lo vamos a pedir si olvidás tu
+        contraseña para cambiarla.
+      </p>
 
-          <div class="caja-codigo-recuperacion">
-            <code id="valor-codigo-recuperacion"></code>
-          </div>
+      <div class="caja-codigo-recuperacion">
+        <code id="valor-codigo-recuperacion"></code>
+      </div>
 
-          <p class="status estado-copiado" id="estado-copiado" role="status" aria-live="polite"></p>
+      <p
+        class="status estado-copiado"
+        id="estado-copiado"
+        role="status"
+        aria-live="polite"
+      ></p>
 
           <div class="acciones-ventana">
             <button type="button" id="boton-copiar-codigo" class="boton-secundario">

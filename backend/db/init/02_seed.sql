@@ -20,27 +20,27 @@ INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo
 ('Kosmos', 'Alemania', 1822, 'https://www.kosmos.de', 'service@kosmos.de');
 
 -- 3. 20 juegos (juego_id 1..20)
-INSERT INTO juegos (nombre, anio_lanzamiento, editorial_id, diseniador, min_jugadores, max_jugadores, decripcion, puntos_victoria, admite_empate) VALUES
-('Catan', 1995, 4, 'Klaus Teuber', 3, 4, 'Comercio y expansión en la isla de Catan.', 10, false),
-('Carcassonne', 2000, 1, 'Klaus-Jürgen Wrede', 2, 5, 'Colocación de losetas para formar ciudades, caminos y campos.', NULL, true),
-('Azul', 2017, 2, 'Michael Kiesling', 2, 4, 'Draft de azulejos inspirados en el palacio de Évora.', NULL, true),
-('7 Wonders', 2010, 2, 'Antoine Bauza', 2, 7, 'Desarrollo de civilizaciones mediante draft de cartas.', NULL, false),
-('Pandemic', 2008, 2, 'Matt Leacock', 2, 4, 'Juego cooperativo para contener cuatro brotes globales.', NULL, false),
-('Codenames', 2015, 1, 'Vlaada Chvátil', 2, 8, 'Adivinar palabras clave por equipos a partir de pistas.', NULL, false),
-('Splendor', 2014, 2, 'Marc André', 2, 4, 'Gestión de gemas y desarrollo de tarjetas de nobleza.', 15, true),
-('Wingspan', 2019, 1, 'Elizabeth Hargrave', 1, 5, 'Motor de cartas centrado en atraer aves a reservas naturales.', NULL, true),
-('Terraforming Mars', 2016, 1, 'Jacob Fryxelius', 1, 5, 'Transformación de Marte en un planeta habitable.', NULL, true),
-('Root', 2018, 2, 'Cole Wehrle', 2, 4, 'Conflicto asimétrico en el bosque con facciones distintas.', 30, false),
-('Taco Gato Cabra Queso Pizza', 2019, 3, 'Dave Campbell', 2, 8, 'Juego rápido de reflejos y cartas.', NULL, false),
-('Aventureros al Tren', 2004, 2, 'Alan R. Moon', 2, 5, 'Conexión de rutas ferroviarias en el mapa.', NULL, false),
-('Dixit', 2008, 2, 'Jean-Louis Roubira', 3, 8, 'Asociación de ideas a partir de cartas ilustradas.', 30, true),
-('Everdell', 2018, 1, 'James A. Wilson', 1, 4, 'Construcción de una ciudad de criaturas del bosque.', NULL, true),
-('Cascadia', 2021, 1, 'Randy Flynn', 1, 4, 'Combinación de losetas de hábitat y fichas de fauna.', NULL, true),
-('Dominion', 2008, 1, 'Donald X. Vaccarino', 2, 4, 'Pionero del deck-building con mazos modulares.', NULL, true),
-('The Crew', 2019, 5, 'Thomas Sing', 2, 5, 'Juego cooperativo de bazas con misiones espaciales.', NULL, false),
-('Patchwork', 2014, 5, 'Uwe Rosenberg', 2, 2, 'Duelo de encajar piezas de tela en un tablero personal.', NULL, true),
-('Scout', 2019, 1, 'Kei Kajino', 2, 5, 'Juego de escaleras donde no puedes reordenar tu mano.', NULL, false),
-('Hansa Teutonica', 2009, 1, 'Andreas Steding', 3, 5, 'Control de rutas comerciales en la Liga Hanseática.', 20, true);
+INSERT INTO juegos (nombre, anio_lanzamiento, editorial_id, diseniador, min_jugadores, max_jugadores, decripcion, puntos_victoria, admite_empate,portada) VALUES
+('Catan', 1995, 4, 'Klaus Teuber', 3, 4, 'Comercio y expansión en la isla de Catan.', 10, false, 'catan.webp'),
+('Carcassonne', 2000, 1, 'Klaus-Jürgen Wrede', 2, 5, 'Colocación de losetas para formar ciudades, caminos y campos.', NULL, true, 'carcassonne.webp'),
+('Azul', 2017, 2, 'Michael Kiesling', 2, 4, 'Draft de azulejos inspirados en el palacio de Évora.', NULL, true, 'azul.webp'),
+('7 Wonders', 2010, 2, 'Antoine Bauza', 2, 7, 'Desarrollo de civilizaciones mediante draft de cartas.', NULL, false, '7-wonders.webp'),
+('Pandemic', 2008, 2, 'Matt Leacock', 2, 4, 'Juego cooperativo para contener cuatro brotes globales.', NULL, false, 'pandemic.webp'),
+('Codenames', 2015, 1, 'Vlaada Chvátil', 2, 8, 'Adivinar palabras clave por equipos a partir de pistas.', NULL, false, 'codenames.webp'),
+('Splendor', 2014, 2, 'Marc André', 2, 4, 'Gestión de gemas y desarrollo de tarjetas de nobleza.', 15, true, 'splendor.webp'),
+('Wingspan', 2019, 1, 'Elizabeth Hargrave', 1, 5, 'Motor de cartas centrado en atraer aves a reservas naturales.', NULL, true, 'wingspan.webp'),
+('Terraforming Mars', 2016, 1, 'Jacob Fryxelius', 1, 5, 'Transformación de Marte en un planeta habitable.', NULL, true, 'terraforming-mars.webp'),
+('Root', 2018, 2, 'Cole Wehrle', 2, 4, 'Conflicto asimétrico en el bosque con facciones distintas.', 30, false, 'root.webp'),
+('Taco Gato Cabra Queso Pizza', 2019, 3, 'Dave Campbell', 2, 8, 'Juego rápido de reflejos y cartas.', NULL, false, 'taco-gato-cabra-queso-pizza.webp'),
+('Aventureros al Tren', 2004, 2, 'Alan R. Moon', 2, 5, 'Conexión de rutas ferroviarias en el mapa.', NULL, false, 'aventureros-al-tren.webp'),
+('Dixit', 2008, 2, 'Jean-Louis Roubira', 3, 8, 'Asociación de ideas a partir de cartas ilustradas.', 30, true, 'dixit.webp'),
+('Everdell', 2018, 1, 'James A. Wilson', 1, 4, 'Construcción de una ciudad de criaturas del bosque.', NULL, true, 'everdell.webp'),
+('Cascadia', 2021, 1, 'Randy Flynn', 1, 4, 'Combinación de losetas de hábitat y fichas de fauna.', NULL, true, 'cascadia.webp'),
+('Dominion', 2008, 1, 'Donald X. Vaccarino', 2, 4, 'Pionero del deck-building con mazos modulares.', NULL, true, 'dominion.webp'),
+('The Crew', 2019, 5, 'Thomas Sing', 2, 5, 'Juego cooperativo de bazas con misiones espaciales.', NULL, false, 'the-crew.webp'),
+('Patchwork', 2014, 5, 'Uwe Rosenberg', 2, 2, 'Duelo de encajar piezas de tela en un tablero personal.', NULL, true, 'patchwork.webp'),
+('Scout', 2019, 1, 'Kei Kajino', 2, 5, 'Juego de escaleras donde no puedes reordenar tu mano.', NULL, false, 'scout.webp'),
+('Hansa Teutonica', 2009, 1, 'Andreas Steding', 3, 5, 'Control de rutas comerciales en la Liga Hanseática.', 20, true, 'hansa-teutonica.webp');
 
 -- 4. 10 calificaciones de juegos
 INSERT INTO calficaciones_juegos (juego_id, user_id, calificacion, reseña, fecha, horas_jugadas) VALUES

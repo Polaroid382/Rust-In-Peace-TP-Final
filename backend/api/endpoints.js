@@ -28,38 +28,10 @@ const limiteRecuperacion = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { mensaje: "Demasiados intentos. Probá de nuevo en unos minutos." },
-});
+});import { validarCookie } from "./sesion.js";
+
 
 export const router = express.Router();
-
-async function validarCookie(cookie) {
-  const token = cookie.tokenSesion;
-  if (token === undefined) {
-    throw new Error("No se recibió la cookie de sesión.", { cause: "NO_COOKIE" });
-    //Si no hay cookie de sesión hay que manejarlo acá
-  }
-  const fecha = Date.now();//si la cookie existe en la db con esto valido q no haya expirado.
-  const resultado = await db.query(
-    `SELECT s.user_id, s.expira_en, u.nombre
-     FROM sesiones s
-     JOIN users u ON s.user_id = u.user_id
-     WHERE s.token = $1`,
-    [token]
-    //me traigo la cookie de la db y el nombre del usuario
-  );
-
-  if (resultado.rowCount === 0) {
-    throw new Error("La cookie de sesión no es válida.", { cause: "INVALID_COOKIE" });
-    //la db no devolvió resultado por lo tanto la cookie no existe
-  }
-  const sesion = resultado.rows[0];
-  if (fecha > sesion.expira_en) {
-    await db.query("DELETE FROM sesiones WHERE token = $1", [token])
-    throw new Error("La cookie de sesión ha expirado.", { cause: "EXPIRED_COOKIE" });
-  }
-
-  return sesion;
-};
 
 function validarEntradaLogin(body) {
   if (body === undefined) {
@@ -190,7 +162,6 @@ router.post("/registrar", limiteRegistro, async (req, res) => {
     }
   }
 })
-
 
 //Recuperar contraseña.
 

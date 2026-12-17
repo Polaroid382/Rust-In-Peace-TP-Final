@@ -24,6 +24,8 @@
             placeholder="Tu nombre de usuario"
             aria-label="Usuario"
             autocomplete="username"
+            spellcheck="false"
+            maxlength="50"
           />
         </div>
 
@@ -38,6 +40,8 @@
             aria-label="Contraseña"
             autocomplete="current-password"
             id="pass"
+            spellcheck="false"
+            maxlength="72"
           />
           <button
             type="button"
@@ -50,7 +54,9 @@
         </div>
 
         <div class="row">
-          <label class="remember"><input type="checkbox" name="recordarme"> Recordarme</label>
+          <label class="remember"
+            ><input type="checkbox" name="recordarme" /> Recordarme</label
+          >
           <button type="submit" class="btn-primary">Iniciar sesión</button>
         </div>
 

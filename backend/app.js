@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { router } from "./api/endpoints.js";
+import { router as juegosRouter, UPLOADS_DIR } from "./api/juegos.js";
 
 const frontPort = process.env.FRONT_PORT ?? 8080;
 
@@ -17,6 +18,9 @@ app.use(
 );
 app.use(express.json());
 app.use(cookieParser());
+
+app.use("/api/juegos", juegosRouter);        // CRUD de juegos
+app.use("/uploads", express.static(UPLOADS_DIR)); // sirve las portadas
 app.use("/", router);
 
 app.listen(port, () => {

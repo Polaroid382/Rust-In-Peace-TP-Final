@@ -6,11 +6,12 @@ async function cargarPerfilUsuario() {
   try {
     const respuesta = await fetch(`${backend}/perfil`, {
       method: "GET",
-      credentials: "include"
+      credentials: "include",
     });
 
     if (respuesta.ok) {
       const datos = await respuesta.json();
+
 
       userProfileDiv.innerHTML = `
         <div class="dropdown-usuario">
@@ -45,27 +46,27 @@ async function cargarPerfilUsuario() {
           credentials: "include"
         });
 
-        if (res.ok) {
-          window.location.reload(); // Recarga y vuelve a mostrar Iniciar Sesión / Registrate!
+          if (res.ok) {
+            window.location.reload(); // Recarga y vuelve a mostrar Iniciar Sesión / Registrate!
+          }
+        } catch (error) {
+          console.error("Error al intentar cerrar sesión:", error);
         }
-      } catch (error) {
-        console.error("Error al intentar cerrar sesión:", error);
-      }
-    });
-
+      });
     } else {
 
       userProfileDiv.innerHTML = `
         <a href="/inicio">Iniciar Sesión</a>
-        <a href="/registros">Registrate!</a>
+        <a href="/registros">Registrate</a>
       `;
     }
   } catch (error) {
     console.error("Error al verificar sesión:", error);
 
+
     userProfileDiv.innerHTML = `
       <a href="/inicio">Iniciar Sesión</a>
-      <a href="/registros">Registrate!</a>
+      <a href="/registros">Registrate</a>
     `;
   }
 }
