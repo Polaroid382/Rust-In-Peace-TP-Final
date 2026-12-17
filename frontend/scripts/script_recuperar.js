@@ -61,7 +61,7 @@ formVerificacion.addEventListener("submit", async (event) => {
 
   try {
     const res = await fetch(`${backend}/verificar`, {
-     method: "POST",
+    method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nombre, codigo }),
     });
