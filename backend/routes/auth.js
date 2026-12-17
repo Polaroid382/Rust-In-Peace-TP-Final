@@ -19,6 +19,8 @@ import { validarNombreUsuario, validarContrasena } from "../utils/validaciones.j
 
 export const authRouter = express.Router();
 
+const ERROR_INTERNO = "Error interno del servidor.";
+
 const limiteLogin = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -85,8 +87,9 @@ authRouter.post("/", limiteLogin, async (req, res) => {
     switch (err.cause) {
       case "USER_NOT_FOUND": res.status(404).send(err.message); return;
       case "INVALID_CREDENTIALS": res.status(401).send(err.message); return;
-      default: res.status(500).send(`error interno del servidor: ${err.message}`);
     }
+    console.error("Error en el login:", err);
+    res.status(500).send(ERROR_INTERNO);
   }
 });
 
@@ -107,7 +110,8 @@ authRouter.get("/perfil", async (req, res) => {
           .json({ logueado: false, mensaje: err.message });
         return;
       default:
-        res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+        console.error("Error al validar la sesión:", err);
+        res.status(500).json({ error: ERROR_INTERNO });
     }
   }
 });
@@ -137,7 +141,8 @@ authRouter.post("/registrar", limiteRegistro, async (req, res) => {
       res.status(409).send("El nombre de usuario ya está en uso.");
       return;
     }
-    res.status(500).send(`Error interno del servidor: ${err.message}`);
+    console.error("Error en el registro:", err);
+    res.status(500).send(ERROR_INTERNO);
   }
 });
 
@@ -160,7 +165,8 @@ authRouter.post("/recuperar", limiteRecuperacion, async (req, res) => {
     }
     res.status(200).json({ mensaje: "Usuario encontrado.", nombre });
   } catch (err) {
-    res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
+    console.error("Error en /recuperar:", err);
+    res.status(500).json({ mensaje: ERROR_INTERNO });
   }
 });
 
@@ -180,7 +186,8 @@ authRouter.post("/verificar", limiteRecuperacion, async (req, res) => {
       res.status(401).json({ mensaje: err.message });
       return;
     }
-    res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
+    console.error("Error en /verificar:", err);
+    res.status(500).json({ mensaje: ERROR_INTERNO });
   }
 });
 
@@ -203,6 +210,7 @@ authRouter.post("/cambiar-contrasena", limiteRecuperacion, async (req, res) => {
       res.status(401).json({ mensaje: err.message });
       return;
     }
-    res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
+    console.error("Error en /cambiar-contrasena:", err);
+    res.status(500).json({ mensaje: ERROR_INTERNO });
   }
 });
