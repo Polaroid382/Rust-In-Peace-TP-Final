@@ -15,7 +15,7 @@ async function cargarPerfilUsuario() {
 
       userProfileDiv.innerHTML = `
         <div class="dropdown-usuario">
-          <span id="btn-usuario" class="nombre-usuario">${datos.nombre} ▾</span>
+          <span id="btn-usuario" class="nombre-usuario"></span>
           <div id="menu-usuario" class="dropdown-contenido oculto">
             <div class="dropdown-header">MI CUENTA</div>
             <button id="btn-cerrar-sesion">Cerrar sesión</button>
@@ -24,6 +24,9 @@ async function cargarPerfilUsuario() {
       `;
 
       const btnUsuario = document.getElementById("btn-usuario");
+      // El nombre lo elige cada usuario: con textContent se muestra tal cual y nunca
+      // se interpreta como HTML (con innerHTML, un nombre como "<img onerror=...>" ejecutaría código).
+      btnUsuario.textContent = `${datos.nombre} ▾`;
       const menuUsuario = document.getElementById("menu-usuario");
       const btnCerrarSesion = document.getElementById("btn-cerrar-sesion");
 
