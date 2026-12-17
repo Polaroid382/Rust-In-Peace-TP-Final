@@ -155,7 +155,7 @@ async function loadGames() {
 
 async function loadEditoriales() {
   try {
-    const res = await fetch(`${API}/editoriales`, FETCH_OPTS);
+    const res = await fetch(`${BASE_URL}/api/editoriales`, FETCH_OPTS);
     if (!res.ok) throw new Error(`Error ${res.status}`);
     state.editoriales = await res.json();
   } catch (err) {
