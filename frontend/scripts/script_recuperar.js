@@ -8,7 +8,7 @@ const formNuevaContrasena = document.getElementById("recovery-form-nueva");
 const pasoNuevoCodigo = document.getElementById("paso-nuevo-codigo");
 
 
-// Se guardan en memoria entre el paso 1 y el 2
+
 let nombreVerificado = "";
 let codigoVerificado = "";
 
@@ -21,8 +21,8 @@ formRecuperacion.addEventListener("submit", async (event) => {
   statusRecuperacion.textContent = "Verificando usuario...";
 
   try {
-    const res = await fetch("http://localhost:3000/recuperar", {
-      method: "POST",
+    const res = await fetch(`${backend}/recuperar`, {
+     method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
@@ -53,8 +53,8 @@ formVerificacion.addEventListener("submit", async (event) => {
   const codigo = event.target.codigoRecuperacion.value.trim();
 
   try {
-    const res = await fetch("http://localhost:3000/verificar", {
-      method: "POST",
+    const res = await fetch(`${backend}/verificar`, {
+     method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nombre, codigo }),
     });
@@ -88,7 +88,7 @@ formNuevaContrasena.addEventListener("submit", async (event) => {
 
   status.textContent = "Actualizando contraseña...";
   try {
-    const res = await fetch("http://localhost:3000/cambiar-contrasena", {
+    const res = await fetch(`${backend}/cambiar-contrasena`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nombre: nombreVerificado, codigo: codigoVerificado, nuevaContrasena }),
@@ -115,7 +115,7 @@ document.getElementById("boton-ir-login").addEventListener("click", () => {
   window.location.href = "/inicio";
 });
 
-// Que no se pueda cerrar el modal con Esc mientras se muestra el código nuevo
 ventanaRecuperacion.addEventListener("cancel", (e) => {
   if (!pasoNuevoCodigo.hidden) e.preventDefault();
+  if (!formNuevaContrasena.hidden) e.preventDefault(); //estas dos sentencias impiden que los modal se cierren si el usuario apreta esc por error
 });

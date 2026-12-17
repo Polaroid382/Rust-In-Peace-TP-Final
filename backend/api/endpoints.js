@@ -2,7 +2,33 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
 import { hashearContrasena, generarCodigoRecuperacion, verificarCodigoRecuperacion } from "../security/crypto.js";
+import rateLimit from "express-rate-limit";
 
+const limiteLogin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true, // solo cuentan los intentos fallidos
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: "Demasiados intentos. Probá de nuevo en unos minutos.",
+});
+
+const limiteRegistro = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: "Demasiados registros desde esta IP. Probá más tarde.",
+});
+
+const limiteRecuperacion = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { mensaje: "Demasiados intentos. Probá de nuevo en unos minutos." },
+});
 
 export const router = express.Router();
 
@@ -51,7 +77,7 @@ function validarEntradaLogin(body) {
   }
 }
 
-router.post("/", async (req, res) => {
+router.post("/", limiteLogin, async (req, res) => {
   const error = validarEntradaLogin(req.body)
   if (error !== null) {
     res.status(400).send(error);
@@ -161,7 +187,7 @@ async function registrarUsuario(nombre, contrasena) {
     }
 }
 
-router.post("/registrar", async (req, res) => {
+router.post("/registrar", limiteRegistro, async (req, res) => {
   const nuevoUsuario = req.body;
   const validacion = validarEntradaLogin(nuevoUsuario);
   if (validacion !== null) {
@@ -241,7 +267,7 @@ async function verificarCodigoDeUsuario(nombre, codigo) {
   return user_id;
 }
 
-router.post("/verificar", async (req, res) => {
+router.post("/verificar", limiteRecuperacion, async (req, res) => {
   const error = validarEntradaRecuperacion(req.body);
   if (error !== null) {
     res.status(400).json({ mensaje: error });
@@ -261,7 +287,7 @@ router.post("/verificar", async (req, res) => {
   }
 });
 
-router.post("/cambiar-contrasena", async (req, res) => {
+router.post("/cambiar-contrasena", limiteRecuperacion, async (req, res) => {
   const error = validarEntradaRecuperacion(req.body);
   if (error !== null) {
     res.status(400).json({ mensaje: error });
@@ -275,8 +301,9 @@ router.post("/cambiar-contrasena", async (req, res) => {
   const nombre = req.body.nombre.trim();
   const codigo = req.body.codigo.trim();
 
-  const client = await db.connect();
+  let client;
   try {
+    client = await db.connect();
     const userId = await verificarCodigoDeUsuario(nombre, codigo);
 
     const hashContrasena = await hashearContrasena(nuevaContrasena);
@@ -300,6 +327,6 @@ router.post("/cambiar-contrasena", async (req, res) => {
     }
     res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
   } finally {
-    client.release();
+    client?.release();
   }
 });
