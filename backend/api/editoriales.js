@@ -2,7 +2,7 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { exigirSesion } from "./sesion.js";
 
-export const router = express.Router();
+export const editorialesRouter = express.Router();
 
 const manejar = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 
@@ -75,7 +75,7 @@ function leerEditorial(body = {}) {
         anioFundacion < 1000 ||
         anioFundacion > new Date().getFullYear()
       ) {
-        return { error: "El año de fundación debe ser un año válido, no futuro." };
+        return { error: "El año de fundación debe ser un año válido (ni futuro, ni menor a mil)." };
       }
     }
   }
@@ -91,54 +91,54 @@ function leerEditorial(body = {}) {
   };
 }
 
-router.get(
-  "/",
-  manejar(async (req, res) => {
-    const resultado = await db.query(
-      `SELECT editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo
-         FROM editoriales
-        ORDER BY nombre`,
-    );
-    res.json(resultado.rows.map(aEditorial));
-  }),
-);
-
-router.post(
-  "/",
-  exigirSesion,
-  manejar(async (req, res) => {
-    const { error, valores } = leerEditorial(req.body);
-    if (error) {
-      res.status(400).json({ error });
-      return;
-    }
-
-    try {
+editorialesRouter
+  .route("/")
+  .get(
+    manejar(async (req, res) => {
       const resultado = await db.query(
-        `INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo`,
-        [
-          valores.nombre,
-          valores.nacionalidad,
-          valores.anioFundacion,
-          valores.sitioWeb,
-          valores.correo,
-        ],
+        `SELECT editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo
+           FROM editoriales
+          ORDER BY nombre`,
       );
-      res.status(201).json(aEditorial(resultado.rows[0]));
-    } catch (err) {
-      if (err.code === "23505") {
-        res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
+      res.json(resultado.rows.map(aEditorial));
+    }),
+  )
+  .post(
+    exigirSesion,
+    manejar(async (req, res) => {
+      const { error, valores } = leerEditorial(req.body);
+      if (error) {
+        res.status(400).json({ error });
         return;
       }
-      throw err;
-    }
-  }),
-);
 
-router.put(
-  "/:id",
+      try {
+        const resultado = await db.query(
+          `INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo`,
+          [
+            valores.nombre,
+            valores.nacionalidad,
+            valores.anioFundacion,
+            valores.sitioWeb,
+            valores.correo,
+          ],
+        );
+        res.status(201).json(aEditorial(resultado.rows[0]));
+      } catch (err) {
+        if (err.code === "23505") {
+          res
+            .status(409)
+            .json({ error: "Ya existe una editorial con ese nombre." });
+          return;
+        }
+        throw err;
+      }
+    }),
+  );
+
+editorialesRouter.route("/:id").put(
   exigirSesion,
   manejar(async (req, res) => {
     const id = Number(req.params.id);
@@ -176,7 +176,9 @@ router.put(
       res.json(aEditorial(resultado.rows[0]));
     } catch (err) {
       if (err.code === "23505") {
-        res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
+        res
+          .status(409)
+          .json({ error: "Ya existe una editorial con ese nombre." });
         return;
       }
       throw err;
@@ -184,7 +186,7 @@ router.put(
   }),
 );
 
-router.use((err, req, res, next) => {
+editorialesRouter.use((err, req, res, next) => {
   console.error("Error en la API de editoriales:", err);
   res.status(500).json({ error: "No se pudieron procesar las editoriales." });
 });
