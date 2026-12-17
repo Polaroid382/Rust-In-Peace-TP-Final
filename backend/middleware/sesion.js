@@ -1,19 +1,22 @@
 import { db } from "../db/pool.js";
 
-// Misma validación que ya tenés en endpoints.js (validarCookie), pero exportada
-// y en formato middleware, para proteger cualquier ruta con una sola línea.
+// Opciones de la cookie "tokenSesion". Para borrarla hay que usar las mismas con las que se creó.
+export const OPCIONES_COOKIE = { path: "/", httpOnly: true, sameSite: "lax" };
+
+// Busca la sesión de la cookie en la base. Devuelve { user_id, nombre, expira_en } o lanza
+// un error con cause NO_COOKIE, INVALID_COOKIE o EXPIRED_COOKIE.
 export async function validarCookie(cookies) {
   const token = cookies?.tokenSesion;
-  if (token === undefined) {
+  if (!token) {
     throw new Error("No se recibió la cookie de sesión.", { cause: "NO_COOKIE" });
   }
 
   const resultado = await db.query(
     `SELECT s.user_id, s.expira_en, u.nombre
-     FROM sesiones s
-     JOIN users u ON s.user_id = u.user_id
-     WHERE s.token = $1`,
-    [token]
+       FROM sesiones s
+       JOIN users u ON s.user_id = u.user_id
+      WHERE s.token = $1`,
+    [token],
   );
 
   if (resultado.rowCount === 0) {
@@ -29,22 +32,18 @@ export async function validarCookie(cookies) {
   return sesion;
 }
 
-// Uso:  router.post("/", exigirSesion, ...)
+// Middleware para proteger rutas:  router.post("/", exigirSesion, ...)
 // Si hay sesión válida, deja el usuario en req.usuario y sigue; si no, responde 401.
+// Otros errores (p. ej. la base caída) siguen al manejador global de app.js.
 export async function exigirSesion(req, res, next) {
-  // req.cookies existe porque app.js usa cookieParser()
   try {
     req.usuario = await validarCookie(req.cookies);
-    next();
   } catch (err) {
-    switch (err.cause) {
-      case "NO_COOKIE":
-      case "INVALID_COOKIE":
-      case "EXPIRED_COOKIE":
-        res.status(401).json({ error: "Tenés que iniciar sesión para hacer esto." });
-        return;
-      default:
-        res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
+    if (["NO_COOKIE", "INVALID_COOKIE", "EXPIRED_COOKIE"].includes(err.cause)) {
+      res.status(401).json({ error: "Tenés que iniciar sesión para hacer esto." });
+      return;
     }
+    throw err;
   }
+  next();
 }
