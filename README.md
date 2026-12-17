@@ -249,6 +249,6 @@ El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, 
 
 ## Integrantes
 
-- **Jerónimo Santiago Herrera Legajo: 116.639**
-- **Leonel Sebastian Fredes Legajo: 116.571**
-- **Luis Bernardo Herrera Legajo: 114.821**
+- **Jerónimo Santiago Herrera** Legajo: 116.639
+- **Leonel Sebastian Fredes** Legajo: 116.571
+- **Luis Bernardo Herrera** Legajo: 114.821
