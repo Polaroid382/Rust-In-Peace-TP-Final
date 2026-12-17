@@ -89,12 +89,6 @@ juegosRouter.get("/", async (req, res) => {
   res.json(resultado.rows.map(aJuego));
 });
 
-// READ (público): editoriales, para el desplegable del formulario
-juegosRouter.get("/editoriales", async (req, res) => {
-  const resultado = await db.query("SELECT editorial_id, nombre FROM editoriales ORDER BY nombre");
-  res.json(resultado.rows.map((r) => ({ id: r.editorial_id, nombre: r.nombre })));
-});
-
 // CREATE: exigirSesion va ANTES de subirPortada, así nadie sin sesión puede subir archivos
 juegosRouter.post("/", exigirSesion, subirPortada, async (req, res) => {
   const { error, valores: v } = leerJuego(req.body);

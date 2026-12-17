@@ -78,7 +78,7 @@ function nombreRepetido(err, res) {
   res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
 }
 
-// READ (público)
+// READ (público). También lo usa el desplegable del formulario de juegos.
 editorialesRouter.get("/", async (req, res) => {
   const resultado = await db.query(`SELECT ${COLUMNAS} FROM editoriales ORDER BY nombre`);
   res.json(resultado.rows.map(aEditorial));
