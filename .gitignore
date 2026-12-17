@@ -1,3 +1,6 @@
 .env
 .DS_Store
 node_modules
+
+# Portadas subidas en tiempo de ejecución (las de la seed están en backend/seed-images)
+backend/uploads/
