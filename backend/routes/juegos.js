@@ -2,7 +2,7 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { exigirSesion } from "../middleware/sesion.js";
 import { subirPortada, borrarPortada, esErrorDeSubida } from "../middleware/portadas.js";
-import { enteroOpcional } from "../utils/validaciones.js";
+import { leerId, enteroOpcional, ENTERO_MAX } from "../utils/validaciones.js";
 
 // Express 5 manda solo los errores de los handlers async al manejador de errores,
 // así que no hace falta envolverlos en try/catch salvo para casos puntuales.
@@ -53,15 +53,15 @@ function leerJuego(body = {}) {
 
   if (!nombre || nombre.length > 50)
     return { error: "El nombre es obligatorio (máximo 50 caracteres)." };
-  if (!Number.isInteger(editorialId) || editorialId < 1)
+  if (!Number.isInteger(editorialId) || editorialId < 1 || editorialId > ENTERO_MAX)
     return { error: "Elegí una editorial." };
-  if (!Number.isInteger(min) || min < 1)
-    return { error: "El mínimo de jugadores debe ser un entero desde 1." };
-  if (!Number.isInteger(max) || max < min)
-    return { error: "El máximo de jugadores no puede ser menor que el mínimo." };
-  if (Number.isNaN(anio) || (anio !== null && (anio < 1000 || anio > 2100)))
+  if (!Number.isInteger(min) || min < 1 || min > 100)
+    return { error: "El mínimo de jugadores debe ser un entero entre 1 y 100." };
+  if (!Number.isInteger(max) || max < min || max > 100)
+    return { error: "El máximo de jugadores debe estar entre el mínimo y 100." };
+  if (Number.isNaN(anio) || (anio !== null && (anio < 1000 || anio > new Date().getFullYear() + 1)))
     return { error: "El año de lanzamiento no es válido." };
-  if (Number.isNaN(puntos) || (puntos !== null && puntos < 0))
+  if (Number.isNaN(puntos) || (puntos !== null && (puntos < 0 || puntos > ENTERO_MAX)))
     return { error: "Los puntos de victoria deben ser un entero desde 0." };
   if (diseniador.length > 50)
     return { error: "El diseñador admite hasta 50 caracteres." };
@@ -87,12 +87,6 @@ function leerJuego(body = {}) {
 juegosRouter.get("/", async (req, res) => {
   const resultado = await db.query(`${SELECT_JUEGOS} ORDER BY j.juego_id DESC`);
   res.json(resultado.rows.map(aJuego));
-});
-
-// READ (público): editoriales, para el desplegable del formulario
-juegosRouter.get("/editoriales", async (req, res) => {
-  const resultado = await db.query("SELECT editorial_id, nombre FROM editoriales ORDER BY nombre");
-  res.json(resultado.rows.map((r) => ({ id: r.editorial_id, nombre: r.nombre })));
 });
 
 // CREATE: exigirSesion va ANTES de subirPortada, así nadie sin sesión puede subir archivos
@@ -129,32 +123,28 @@ juegosRouter.post("/", exigirSesion, subirPortada, async (req, res) => {
 
 // UPDATE: si llega una portada nueva, reemplaza a la anterior
 juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
-  const id = Number(req.params.id);
+  const id = leerId(req.params.id);
   const { error, valores: v } = leerJuego(req.body);
-  if (!Number.isInteger(id) || error) {
+  if (id === null || error) {
     await borrarPortada(req.file?.filename);
     res.status(400).json({ error: error ?? "Id inválido." });
     return;
   }
 
-  const previo = await db.query("SELECT portada FROM juegos WHERE juego_id = $1", [id]);
-  if (previo.rowCount === 0) {
-    await borrarPortada(req.file?.filename);
-    res.status(404).json({ error: "Juego no encontrado." });
-    return;
-  }
-  const portadaVieja = previo.rows[0].portada;
-
+  // La portada vieja se lee y se reemplaza en una sola consulta (sin carrera entre dos PUT).
+  let resultado;
   try {
-    await db.query(
-      `UPDATE juegos
+    resultado = await db.query(
+      `UPDATE juegos j
           SET nombre = $1, anio_lanzamiento = $2, editorial_id = $3, diseniador = $4,
               min_jugadores = $5, max_jugadores = $6, decripcion = $7, puntos_victoria = $8,
-              admite_empate = $9, portada = $10
-        WHERE juego_id = $11`,
+              admite_empate = $9, portada = COALESCE($10, j.portada)
+         FROM (SELECT portada FROM juegos WHERE juego_id = $11 FOR UPDATE) AS previo
+        WHERE j.juego_id = $11
+        RETURNING previo.portada AS portada_vieja`,
       [
         v.nombre, v.anio, v.editorialId, v.diseniador, v.min,
-        v.max, v.descripcion, v.puntos, v.admiteEmpate, req.file?.filename ?? portadaVieja, id,
+        v.max, v.descripcion, v.puntos, v.admiteEmpate, req.file?.filename ?? null, id,
       ],
     );
   } catch (err) {
@@ -165,15 +155,20 @@ juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
     }
     throw err;
   }
+  if (resultado.rowCount === 0) {
+    await borrarPortada(req.file?.filename);
+    res.status(404).json({ error: "Juego no encontrado." });
+    return;
+  }
   // Recién ahora, con la base ya actualizada, se borra la portada reemplazada.
-  if (req.file) await borrarPortada(portadaVieja);
+  if (req.file) await borrarPortada(resultado.rows[0].portada_vieja);
   res.json({ id });
 });
 
 // DELETE: borra la fila y su archivo de portada
 juegosRouter.delete("/:id", exigirSesion, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
+  const id = leerId(req.params.id);
+  if (id === null) {
     res.status(400).json({ error: "Id inválido." });
     return;
   }

@@ -132,13 +132,23 @@ Importante:
 ├── compose.yaml                  # Servicios: db, backend, frontend
 ├── .env.ejemplo                  # Plantilla de variables de entorno
 ├── backend/
-│   ├── app.js                    # Arranque de Express, CORS y cookies
+│   ├── app.js                    # Arranque: middlewares, montaje de rutas, 404 y errores
 │   ├── Dockerfile
-│   ├── api/
-│   │   ├── endpoints.js          # Rutas, validaciones y rate limit
-│   │   └── login.js              # Verificación de usuario y creación de sesiones
+│   ├── routes/                   # Rutas HTTP: validan la entrada y arman la respuesta
+│   │   ├── auth.js               # Login, perfil, logout, registro, recuperación y rate limit
+│   │   ├── juegos.js             # CRUD de juegos (/api/juegos)
+│   │   └── editoriales.js        # Alta, listado y edición de editoriales (/api/editoriales)
+│   ├── middleware/
+│   │   ├── sesion.js             # validarCookie y exigirSesion (protege rutas)
+│   │   └── portadas.js           # Subida de imágenes con multer y manejo de uploads/
+│   ├── services/
+│   │   └── usuarios.js           # Lógica de usuarios y sesiones contra la base
+│   ├── utils/
+│   │   └── validaciones.js       # Validaciones compartidas (ids, textos, contraseñas)
 │   ├── security/
 │   │   └── crypto.js             # bcrypt, tokens y códigos de recuperación
+│   ├── seed-images/              # Portadas de la seed; se copian a uploads/ al arrancar
+│   ├── uploads/                  # Portadas en tiempo de ejecución (no va en Git)
 │   └── db/
 │       ├── pool.js               # Conexión a PostgreSQL
 │       └── init/
@@ -182,6 +192,19 @@ El backend escucha en `http://localhost:3000`. Las respuestas de error de los en
 | `POST` | `/recuperar` | Comprueba que el usuario existe | Sí (recuperación) |
 | `POST` | `/verificar` | Verifica el código de recuperación del usuario | Sí (recuperación) |
 | `POST` | `/cambiar-contrasena` | Cambia la contraseña con `nombre`, `codigo` y `nuevaContrasena`. Devuelve un código de recuperación nuevo | Sí (recuperación) |
+
+Catálogo (responden JSON; los errores vienen en el campo `error`):
+
+| Método | Ruta | Descripción | Sesión |
+| --- | --- | --- | --- |
+| `GET` | `/api/juegos` | Lista los juegos con su editorial y el promedio de calificaciones | No |
+| `POST` | `/api/juegos` | Crea un juego (`multipart/form-data`, portada opcional en el campo `portada`: JPG, PNG o WEBP de hasta 3 MB) | Sí |
+| `PUT` | `/api/juegos/:id` | Edita un juego; si llega una portada nueva, reemplaza a la anterior | Sí |
+| `DELETE` | `/api/juegos/:id` | Borra el juego y su portada (`409` si tiene partidas, reseñas o colecciones) | Sí |
+| `GET` | `/api/editoriales` | Lista las editoriales | No |
+| `POST` | `/api/editoriales` | Crea una editorial (`409` si el nombre ya existe) | Sí |
+| `PUT` | `/api/editoriales/:id` | Edita una editorial | Sí |
+| `GET` | `/uploads/:archivo` | Sirve las portadas | No |
 
 Validaciones de entrada:
 

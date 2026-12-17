@@ -1,7 +1,7 @@
 import express from "express";
 import { db } from "../db/pool.js";
 import { exigirSesion } from "../middleware/sesion.js";
-import { leerTextoOpcional } from "../utils/validaciones.js";
+import { leerId, leerTextoOpcional } from "../utils/validaciones.js";
 
 export const editorialesRouter = express.Router();
 
@@ -78,7 +78,7 @@ function nombreRepetido(err, res) {
   res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
 }
 
-// READ (público)
+// READ (público). También lo usa el desplegable del formulario de juegos.
 editorialesRouter.get("/", async (req, res) => {
   const resultado = await db.query(`SELECT ${COLUMNAS} FROM editoriales ORDER BY nombre`);
   res.json(resultado.rows.map(aEditorial));
@@ -104,8 +104,8 @@ editorialesRouter.post("/", exigirSesion, async (req, res) => {
 });
 
 editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) {
+  const id = leerId(req.params.id);
+  if (id === null) {
     res.status(400).json({ error: "Id de editorial inválido." });
     return;
   }
