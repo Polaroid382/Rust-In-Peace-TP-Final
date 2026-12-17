@@ -47,3 +47,15 @@ export async function exigirSesion(req, res, next) {
   }
   next();
 }
+
+// Para rutas públicas que cambian algo si hay sesión (por ejemplo, marcar "lo mío").
+// Deja el usuario en req.usuario, o null si no hay una sesión válida. Nunca responde 401.
+export async function leerSesionOpcional(req, res, next) {
+  try {
+    req.usuario = await validarCookie(req.cookies);
+  } catch (err) {
+    if (!["NO_COOKIE", "INVALID_COOKIE", "EXPIRED_COOKIE"].includes(err.cause)) throw err;
+    req.usuario = null;
+  }
+  next();
+}
