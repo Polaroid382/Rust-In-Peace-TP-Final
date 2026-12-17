@@ -12,17 +12,17 @@ import {
 export const DURACION_RECORDARME_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
 const DURACION_CORTA_MS = 1000 * 60 * 60 * 12; // 12 horas
 
-// Devuelve { id, nombre } o lanza un error con cause "USER_NOT_FOUND" o "INVALID_CREDENTIALS".
+// Devuelve { id, nombre } o lanza un error con cause "INVALID_CREDENTIALS".
+// Mismo error si el usuario no existe o si la contraseña está mal: así no se puede
+// averiguar qué usuarios existen probando el login.
 export async function verificarUsuario(nombre, contrasena) {
   const resultado = await db.query(
     "SELECT user_id, nombre, pass_hash FROM users WHERE nombre = $1",
     [nombre],
   );
-  if (resultado.rowCount === 0) {
-    throw new Error("Usuario o contraseña incorrectos.", { cause: "USER_NOT_FOUND" });
-  }
   const usuario = resultado.rows[0];
-  if (!(await verificarContrasena(contrasena, usuario.pass_hash))) {
+  const esValido = usuario && (await verificarContrasena(contrasena, usuario.pass_hash));
+  if (!esValido) {
     throw new Error("Usuario o contraseña incorrectos.", { cause: "INVALID_CREDENTIALS" });
   }
   return { id: usuario.user_id, nombre: usuario.nombre };
