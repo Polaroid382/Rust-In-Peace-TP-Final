@@ -131,8 +131,3 @@ editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
     nombreRepetido(err, res);
   }
 });
-
-editorialesRouter.use((err, req, res, next) => {
-  console.error("Error en la API de editoriales:", err);
-  res.status(500).json({ error: "No se pudieron procesar las editoriales." });
-});

@@ -34,6 +34,7 @@ export async function validarCookie(cookies) {
 
 // Middleware para proteger rutas:  router.post("/", exigirSesion, ...)
 // Si hay sesión válida, deja el usuario en req.usuario y sigue; si no, responde 401.
+// Otros errores (p. ej. la base caída) siguen al manejador global de app.js.
 export async function exigirSesion(req, res, next) {
   try {
     req.usuario = await validarCookie(req.cookies);
@@ -42,8 +43,7 @@ export async function exigirSesion(req, res, next) {
       res.status(401).json({ error: "Tenés que iniciar sesión para hacer esto." });
       return;
     }
-    res.status(500).json({ error: `Error interno del servidor: ${err.message}` });
-    return;
+    throw err;
   }
   next();
 }
