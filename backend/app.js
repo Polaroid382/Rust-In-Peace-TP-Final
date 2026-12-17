@@ -3,13 +3,15 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { router } from "./api/endpoints.js";
 
+const frontPort = process.env.FRONT_PORT ?? 8080;
+
 
 const app = express();
 const port = 3000;
 
 app.use(
   cors({
-    origin: "http://localhost:8080",
+    origin: `http://localhost:${frontPort}`,
     credentials: true,
   }),
 );

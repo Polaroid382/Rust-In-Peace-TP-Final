@@ -1,5 +1,7 @@
 import { activarToggle } from "./funciones_compartidas.js";
 
+const backend = window.BASE_URL;
+
 const pass = document.getElementById("pass");
 const toggle = document.getElementById("toggle");
 const form = document.getElementById("register-form");
@@ -24,7 +26,7 @@ form.addEventListener("submit", async (event) => {
   statusRegistro.textContent = "Creando cuenta...";
 
   try {
-    const res = await fetch("http://localhost:3000/registrar", {
+    const res = await fetch(`${backend}/registrar`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

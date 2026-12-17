@@ -301,3 +301,7 @@ main {
   background: #a982f5;
   transform: none;
 }
+
+[hidden]{
+  display: none !important;
+}

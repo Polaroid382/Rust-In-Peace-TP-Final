@@ -1,5 +1,7 @@
 import { activarToggle } from "./funciones_compartidas.js";
 
+const backend = window.BASE_URL;
+
 const form = document.getElementById("login-form");
 const statusSesion = document.getElementById("login-status");
 const pass = document.getElementById("pass");
@@ -12,7 +14,7 @@ activarToggle(pass, toggle);
 testCookie.addEventListener("click", async (event) => {
   event.preventDefault();
   console.log("clic en testCookie");
-  const res = await fetch("http://localhost:3000/", {
+  const res = await fetch(`${backend}/`, {
     method: "GET",
     credentials: "include",
   });
@@ -36,7 +38,7 @@ form.addEventListener("submit", async (event) => {
   mostrarEstado("Verificando credenciales...", false);
 
   try {
-    const res = await fetch("http://localhost:3000/", {
+    const res = await fetch(`${backend}/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

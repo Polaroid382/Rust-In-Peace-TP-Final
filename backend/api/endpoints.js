@@ -213,35 +213,93 @@ router.post("/recuperar", async (req, res) => {
     res.status(500).json({ mensaje: `Error interno del servidor: ${error.message}` });
   }
 });
+function validarEntradaRecuperacion(body) {
+  if (body === undefined) return "No se recibió el cuerpo de la solicitud.";
+  if (typeof body.nombre !== "string" || body.nombre.trim().length < 3 || body.nombre.trim().length > 50) {
+    return "El nombre de usuario debe ser un texto entre 3 y 50 caracteres.";
+  }
+  if (typeof body.codigo !== "string" || body.codigo.trim().length !== 67) {
+    return "El código de recuperación debe tener 67 caracteres.";
+  }
+  return null;
+}
+
+// Devuelve el user_id si el código es correcto, si no lanza un error con cause.
+async function verificarCodigoDeUsuario(nombre, codigo) {
+  const resultado = await db.query(
+    "SELECT user_id, hash_codigo_recuperacion FROM users WHERE nombre = $1",
+    [nombre]
+  );
+  if (resultado.rowCount === 0) {
+    throw new Error("Usuario o código de recuperación incorrectos.", { cause: "INVALID_CODE" });
+  }
+  const { user_id, hash_codigo_recuperacion } = resultado.rows[0];
+  const esValido = await verificarCodigoRecuperacion(codigo, hash_codigo_recuperacion);
+  if (!esValido) {
+    throw new Error("Usuario o código de recuperación incorrectos.", { cause: "INVALID_CODE" });
+  }
+  return user_id;
+}
 
 router.post("/verificar", async (req, res) => {
-
-  switch (true) {
-    case req.body === undefined:
-      res.status(400).send("No se recibió el cuerpo de la solicitud.");
-      return;
-    case req.body.codigo === undefined:
-      res.status(400).send("El codigo de recuperación es obligatorio.");
-      return;
-    case typeof req.body.codigo !== "string" || req.body.codigo.trim().length < 67 || req.body.codigo.trim().length > 67:
-      res.status(400).send("El codigo de recuperación debe ser una cadena de entre 67 caracteres.");
-      return;
-    default: break;
+  const error = validarEntradaRecuperacion(req.body);
+  if (error !== null) {
+    res.status(400).json({ mensaje: error });
+    return;
   }
-  const usuario = req.body.nombre.trim();
-  const codigoRecuperacion = req.body.codigo.trim();
+  const nombre = req.body.nombre.trim();
+  const codigo = req.body.codigo.trim();
   try {
-    const respuestaDB = await db.query(
-      `SELECT hash_codigo_recuperacion FROM users WHERE nombre = $1`,[usuario]
-    );
-    const hashAlmacenado = respuestaDB.rows[0].hash_codigo_recuperacion;
-    verificarCodigoRecuperacion(codigoRecuperacion, hashAlmacenado)
-    if (respuestaDB.rowCount === 0) {
-      res.status(404).json({mensaje:"El usuario no existe."});
+    await verificarCodigoDeUsuario(nombre, codigo);
+    res.status(200).json({ mensaje: "Código verificado. Podés cambiar tu contraseña.", nombre });
+  } catch (err) {
+    if (err.cause === "INVALID_CODE") {
+      res.status(401).json({ mensaje: err.message });
       return;
     }
-    res.status(200).json({ mensaje: "Codigo verificado exitosamente. Proceda al cambio de contraseña", nombre: usuario});
-  } catch (error){
-    res.status(500).json({ mensaje: `Error interno del servidor: ${error.message}` });
+    res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
+  }
+});
+
+router.post("/cambiar-contrasena", async (req, res) => {
+  const error = validarEntradaRecuperacion(req.body);
+  if (error !== null) {
+    res.status(400).json({ mensaje: error });
+    return;
+  }
+  const { nuevaContrasena } = req.body;
+  if (typeof nuevaContrasena !== "string" || nuevaContrasena.length < 5 || nuevaContrasena.length > 72) {
+    res.status(400).json({ mensaje: "La contraseña tiene que ser un texto entre 5 y 72 caracteres" });
+    return;
+  }
+  const nombre = req.body.nombre.trim();
+  const codigo = req.body.codigo.trim();
+
+  const client = await db.connect();
+  try {
+    const userId = await verificarCodigoDeUsuario(nombre, codigo);
+
+    const hashContrasena = await hashearContrasena(nuevaContrasena);
+    const nuevoCodigo = generarCodigoRecuperacion();
+    const hashNuevoCodigo = await hashearContrasena(nuevoCodigo);
+
+    await client.query("BEGIN");
+    await client.query(
+      "UPDATE users SET pass_hash = $1, hash_codigo_recuperacion = $2 WHERE user_id = $3",
+      [hashContrasena, hashNuevoCodigo, userId]
+    );
+    await client.query("DELETE FROM sesiones WHERE user_id = $1", [userId]);
+    await client.query("COMMIT");
+
+    res.status(200).json({ mensaje: "Contraseña actualizada correctamente.", codigo: nuevoCodigo });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    if (err.cause === "INVALID_CODE") {
+      res.status(401).json({ mensaje: err.message });
+      return;
+    }
+    res.status(500).json({ mensaje: `Error interno del servidor: ${err.message}` });
+  } finally {
+    client.release();
   }
 });
