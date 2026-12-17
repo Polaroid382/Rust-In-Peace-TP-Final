@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../css/catalog.css" />
     <!-- NUEVO: estilos del formulario y de los botones de agregar/editar -->
     <link rel="stylesheet" href="../css/catalog-form.css" />
+    <link rel="stylesheet" href="../css/resenias.css" />
   </head>
   <body>
     <header id="site-header"></header>
@@ -159,6 +160,55 @@
           </button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Reseñas de un juego: se abre al tocar el nombre de un juego o "Reseñas" -->
+    <dialog id="resenias-dialog" class="game-dialog resenias-dialog" aria-labelledby="resenias-titulo">
+      <div class="resenias-head">
+        <div class="resenias-portada" id="resenias-portada"></div>
+        <div class="resenias-head-info">
+          <h2 id="resenias-titulo"></h2>
+          <p id="resenias-meta"></p>
+          <p class="resenias-promedio" id="resenias-promedio"></p>
+        </div>
+        <button type="button" class="resenias-cerrar" id="resenias-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <p class="resenias-descripcion" id="resenias-descripcion"></p>
+
+      <section class="resenias-seccion" aria-labelledby="titulo-mi-resenia">
+        <h3 id="titulo-mi-resenia">Tu reseña</h3>
+        <p id="resenia-sin-sesion" hidden>
+          <a href="/inicio">Iniciá sesión</a> para calificar este juego y contar qué te pareció.
+        </p>
+        <form id="resenia-form" novalidate hidden>
+          <fieldset class="puntaje">
+            <legend>Calificación (obligatoria)</legend>
+            <div class="puntaje-opciones" id="puntaje-opciones"></div>
+          </fieldset>
+          <label class="field field-horas">
+            <span>Horas jugadas (opcional)</span>
+            <input name="horasJugadas" type="number" min="0" max="100000" step="1" />
+          </label>
+          <label class="field">
+            <span>Reseña (opcional)</span>
+            <textarea name="texto" rows="4" maxlength="2000" placeholder="¿Qué te pareció?"></textarea>
+          </label>
+          <p class="resenia-fecha-mia" id="resenia-fecha-mia" hidden></p>
+          <p class="form-error" id="resenia-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" id="resenia-borrar" hidden>Borrar</button>
+            <button type="submit" class="btn-accent" id="resenia-guardar">Publicar reseña</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="resenias-seccion" aria-labelledby="titulo-resenias-juego">
+        <h3 id="titulo-resenias-juego">
+          Reseñas <span class="resenias-count" id="resenias-count"></span>
+        </h3>
+        <p class="resenias-estado" id="resenias-estado" role="status"></p>
+        <ul class="resenias-lista" id="resenias-lista"></ul>
+      </section>
     </dialog>
 
     <script src="../scripts/config.js"></script>

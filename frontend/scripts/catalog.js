@@ -1,4 +1,12 @@
 // Catalogo conectado a la API: lee juegos de PostgreSQL y permite agregar, editar y eliminar.
+// Al tocar el nombre de un juego se abre el panel con sus reseñas y la del usuario.
+import {
+  API_RESENIAS,
+  CALIFICACION_MAX,
+  renderResenia,
+  formatearFechaHora,
+  textoCantidad,
+} from './resenias_comun.js';
 
 const BASE_URL = window.BASE_URL ?? 'http://localhost:3000'; // viene de config.js
 const API = `${BASE_URL}/api/juegos`;
@@ -17,6 +25,9 @@ const state = {
   editingId: null, // null = agregando, un id = editando
   logueado: false,
   loadError: false,
+  // Panel de reseñas abierto: juego, sus reseñas, la mía y un contador para descartar
+  // respuestas viejas (si se abre otro juego antes de que llegue la anterior).
+  resenias: { juegoId: null, lista: [], mia: null, error: false, cargaId: 0 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +47,25 @@ const els = {
   coverPreview: $('cover-preview'),
   cancelBtn: $('cancel-btn'),
   saveBtn: $('save-btn'),
+  rev: {
+    dialog: $('resenias-dialog'),
+    cover: $('resenias-portada'),
+    title: $('resenias-titulo'),
+    meta: $('resenias-meta'),
+    average: $('resenias-promedio'),
+    description: $('resenias-descripcion'),
+    closeBtn: $('resenias-cerrar'),
+    noSession: $('resenia-sin-sesion'),
+    form: $('resenia-form'),
+    scores: $('puntaje-opciones'),
+    date: $('resenia-fecha-mia'),
+    error: $('resenia-error'),
+    deleteBtn: $('resenia-borrar'),
+    saveBtn: $('resenia-guardar'),
+    count: $('resenias-count'),
+    status: $('resenias-estado'),
+    list: $('resenias-lista'),
+  },
 };
 
 // ---------- Utilidades ----------
@@ -99,9 +129,14 @@ function renderGameCard(game, isFavorite) {
         </div>
       </div>
       <div class="game-info">
-        <h2 class="game-title">${esc(game.nombre)}</h2>
+        <h2 class="game-title">
+          <button type="button" class="game-title-btn" data-resenias="${id}">${esc(game.nombre)}</button>
+        </h2>
         <p class="game-meta">${esc(meta)}</p>
         <span class="game-tag">${esc(game.editorial)}</span>
+        <button type="button" class="game-reviews-link" data-resenias="${id}" aria-label="Reseñas de ${esc(game.nombre)}">
+          ${game.cantCalificaciones ? `Ver ${textoCantidad(game.cantCalificaciones)}` : 'Sin reseñas: escribí la primera'}
+        </button>
         ${acciones}
       </div>
     </article>`;
@@ -259,6 +294,213 @@ async function submitForm(ev) {
   }
 }
 
+// ---------- Reseñas de un juego ----------
+function gameById(id) {
+  return state.games.find((g) => String(g.id) === String(id));
+}
+
+function setReviewsStatus(message, isError = false) {
+  els.rev.status.textContent = message;
+  els.rev.status.classList.toggle('is-error', isError);
+}
+
+function showReviewError(message) {
+  els.rev.error.textContent = message;
+  els.rev.error.hidden = !message;
+}
+
+// Los 10 botones de la calificación (radios), se arman una sola vez.
+function drawScoreOptions() {
+  els.rev.scores.innerHTML = Array.from({ length: CALIFICACION_MAX }, (_, i) => i + 1)
+    .map(
+      (n) => `<label class="puntaje-opcion">
+        <input type="radio" name="calificacion" value="${n}" required>
+        <span>${n}</span>
+      </label>`
+    )
+    .join('');
+}
+
+function drawReviewsHeader(game) {
+  const cover = urlPortada(game);
+  els.rev.cover.innerHTML = cover ? `<img src="${esc(cover)}" alt="">` : '';
+  els.rev.title.textContent = game.nombre;
+  els.rev.meta.textContent = [textoJugadores(game), game.anio, game.editorial].filter(Boolean).join(' · ');
+  els.rev.average.textContent =
+    game.promedio === null
+      ? 'Todavía sin calificaciones'
+      : `★ ${game.promedio.toFixed(1)} de ${CALIFICACION_MAX} · ${textoCantidad(game.cantCalificaciones)}`;
+  els.rev.description.textContent = game.descripcion ?? '';
+  els.rev.description.hidden = !game.descripcion;
+}
+
+function drawReviews() {
+  const { lista, error } = state.resenias;
+  els.rev.list.innerHTML = lista.map((r) => renderResenia(r)).join('');
+  els.rev.count.textContent = lista.length ? String(lista.length) : '';
+  if (!error) setReviewsStatus(lista.length ? '' : 'Nadie reseñó este juego todavía.');
+}
+
+// Formulario de mi reseña: vacío si no tengo, o con mis datos para editarla.
+// aviso: mensaje opcional después de guardar o borrar.
+function drawMyReview(aviso = '') {
+  els.rev.noSession.hidden = state.logueado;
+  els.rev.form.hidden = !state.logueado;
+  if (!state.logueado) return;
+
+  const mia = state.resenias.mia;
+  const f = els.rev.form.elements;
+  els.rev.form.reset();
+  showReviewError('');
+  if (mia) {
+    f.calificacion.value = String(mia.calificacion);
+    f.horasJugadas.value = mia.horasJugadas ?? '';
+    f.texto.value = mia.texto ?? '';
+  }
+  const fecha = mia ? `La publicaste el ${formatearFechaHora(mia.fecha)}.` : '';
+  els.rev.date.textContent = [aviso, fecha].filter(Boolean).join(' ');
+  els.rev.date.hidden = !els.rev.date.textContent;
+  els.rev.deleteBtn.hidden = !mia;
+  els.rev.saveBtn.textContent = mia ? 'Guardar cambios' : 'Publicar reseña';
+}
+
+// Trae las reseñas del juego y, con sesión, la mía aparte: así aparece aunque el
+// juego tenga más reseñas que las que entran en la lista.
+async function loadReviews() {
+  const cargaId = ++state.resenias.cargaId;
+  const juegoId = encodeURIComponent(state.resenias.juegoId);
+  setReviewsStatus('Cargando reseñas...');
+  try {
+    const [todas, mias] = await Promise.all([
+      fetch(`${API_RESENIAS}?juegoId=${juegoId}&limite=100`, FETCH_OPTS),
+      state.logueado ? fetch(`${API_RESENIAS}?juegoId=${juegoId}&autor=mias`, FETCH_OPTS) : null,
+    ]);
+    if (!todas.ok) throw new Error(`Error ${todas.status}`);
+    const lista = await todas.json();
+    if (mias?.status === 401) sessionExpired();
+    else if (mias && !mias.ok) throw new Error(`Error ${mias.status}`);
+    const mia = mias?.ok ? (await mias.json())[0] ?? null : null;
+    if (cargaId !== state.resenias.cargaId) return; // ya se abrió otro juego
+    Object.assign(state.resenias, { lista, mia, error: false });
+    if (lista.length < 100) syncGameRating(lista);
+  } catch (err) {
+    if (cargaId !== state.resenias.cargaId) return;
+    console.error('No se pudieron cargar las reseñas', err);
+    Object.assign(state.resenias, { lista: [], mia: null, error: true });
+    setReviewsStatus('No se pudieron cargar las reseñas. Revisá que el servidor esté encendido.', true);
+  }
+  drawReviews();
+}
+
+// Con la lista completa del juego en mano, su promedio puede ser más nuevo que el del
+// catálogo (alguien reseñó desde que se cargó la página): se actualizan panel y tarjeta.
+function syncGameRating(lista) {
+  const game = gameById(state.resenias.juegoId);
+  if (!game) return;
+  const suma = lista.reduce((total, r) => total + r.calificacion, 0);
+  const promedio = lista.length ? Math.round((suma / lista.length) * 10) / 10 : null;
+  if (promedio === game.promedio && lista.length === game.cantCalificaciones) return;
+  Object.assign(game, { promedio, cantCalificaciones: lista.length });
+  drawReviewsHeader(game);
+  drawGrid();
+}
+
+function openReviews(game) {
+  Object.assign(state.resenias, { juegoId: String(game.id), lista: [], mia: null, error: false });
+  drawReviewsHeader(game);
+  els.rev.list.innerHTML = '';
+  els.rev.count.textContent = '';
+  drawMyReview();
+  if (!els.rev.dialog.open) els.rev.dialog.showModal();
+  // La URL queda como /?juego=ID: se puede compartir o llegar desde la página Reseñas.
+  history.replaceState(null, '', `?juego=${encodeURIComponent(game.id)}`);
+  loadReviews().then(() => drawMyReview());
+}
+
+// La sesión se cerró mientras la página estaba abierta.
+function sessionExpired() {
+  state.logueado = false;
+  els.addBtn.hidden = true;
+  drawGrid();
+}
+
+// Después de guardar o borrar: el promedio de la tarjeta y la lista cambiaron.
+async function refreshAfterReview(aviso) {
+  await Promise.all([loadGames(), loadReviews()]);
+  const game = gameById(state.resenias.juegoId);
+  if (game) drawReviewsHeader(game);
+  drawMyReview(aviso);
+}
+
+// Manda la petición de guardar o borrar; devuelve la respuesta, o null si ya se mostró el error.
+async function sendReview(options, fallback) {
+  try {
+    const res = await fetch(`${API_RESENIAS}/${encodeURIComponent(state.resenias.juegoId)}`, {
+      ...options,
+      ...FETCH_OPTS,
+    });
+    if (res.status === 401) {
+      sessionExpired();
+      drawMyReview();
+      return null;
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showReviewError(data.error || fallback);
+      return null;
+    }
+    return res;
+  } catch (err) {
+    showReviewError('No hay conexión con el servidor.');
+    return null;
+  }
+}
+
+async function submitReview(ev) {
+  ev.preventDefault();
+  showReviewError('');
+  const f = els.rev.form.elements;
+  if (!f.calificacion.value) {
+    showReviewError(`Elegí una calificación del 1 al ${CALIFICACION_MAX}.`);
+    return;
+  }
+  if (!els.rev.form.checkValidity()) {
+    els.rev.form.reportValidity();
+    return;
+  }
+
+  els.rev.saveBtn.disabled = true;
+  try {
+    const res = await sendReview(
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calificacion: Number(f.calificacion.value),
+          texto: f.texto.value,
+          horasJugadas: f.horasJugadas.value,
+        }),
+      },
+      'No se pudo guardar la reseña.'
+    );
+    if (res) await refreshAfterReview(res.status === 201 ? '¡Listo, publicaste tu reseña!' : 'Guardaste los cambios.');
+  } finally {
+    els.rev.saveBtn.disabled = false;
+  }
+}
+
+async function deleteReview() {
+  const game = gameById(state.resenias.juegoId);
+  if (!confirm(`¿Borrar tu reseña de "${game?.nombre ?? 'este juego'}"?`)) return;
+  els.rev.deleteBtn.disabled = true;
+  try {
+    const res = await sendReview({ method: 'DELETE' }, 'No se pudo borrar la reseña.');
+    if (res) await refreshAfterReview('Borraste tu reseña.');
+  } finally {
+    els.rev.deleteBtn.disabled = false;
+  }
+}
+
 // ---------- Eventos ----------
 els.filters.addEventListener('click', (ev) => {
   const btn = ev.target.closest('[data-editorial]');
@@ -284,6 +526,13 @@ els.grid.addEventListener('click', (ev) => {
     return; // TODO: guardar en la tabla colecciones (columna es_favorito)
   }
 
+  const reviewsBtn = ev.target.closest('[data-resenias]');
+  if (reviewsBtn) {
+    const game = gameById(reviewsBtn.dataset.resenias);
+    if (game) openReviews(game);
+    return;
+  }
+
   const editBtn = ev.target.closest('[data-edit]');
   if (editBtn) {
     const game = state.games.find((g) => String(g.id) === editBtn.dataset.edit);
@@ -303,6 +552,22 @@ els.addBtn.addEventListener('click', () => openDialog());
 els.cancelBtn.addEventListener('click', () => els.dialog.close());
 els.form.addEventListener('submit', submitForm);
 
+els.rev.form.addEventListener('submit', submitReview);
+els.rev.deleteBtn.addEventListener('click', deleteReview);
+els.rev.closeBtn.addEventListener('click', () => els.rev.dialog.close());
+// Click afuera del panel (en el fondo oscuro) lo cierra. El fondo cuenta como el propio
+// <dialog>, así que se compara contra su rectángulo.
+els.rev.dialog.addEventListener('click', (ev) => {
+  if (ev.target !== els.rev.dialog) return;
+  const r = els.rev.dialog.getBoundingClientRect();
+  const adentro = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+  if (!adentro) els.rev.dialog.close();
+});
+els.rev.dialog.addEventListener('close', () => {
+  state.resenias.cargaId++; // descarta una carga en curso
+  history.replaceState(null, '', location.pathname);
+});
+
 els.coverInput.addEventListener('change', () => {
   const file = els.coverInput.files[0];
   if (file) showPreview(URL.createObjectURL(file));
@@ -311,6 +576,12 @@ els.coverInput.addEventListener('change', () => {
 // ---------- Inicio ----------
 // Primero la sesion, para que la primera vez que se dibujan las tarjetas ya sepan si mostrar Editar/Eliminar.
 (async function init() {
+  drawScoreOptions();
   await Promise.all([checkSession(), loadEditoriales()]);
   await loadGames();
+  // /?juego=ID abre directamente las reseñas de ese juego (los enlaces de la página Reseñas).
+  const juegoId = new URLSearchParams(location.search).get('juego');
+  const game = juegoId && gameById(juegoId);
+  if (game) openReviews(game);
+  else if (juegoId) history.replaceState(null, '', location.pathname);
 })();
