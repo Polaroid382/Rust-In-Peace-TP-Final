@@ -1,3 +1,5 @@
+import { activarCopiadoCodigo } from "./funciones_compartidas.js";
+
 const backend = window.BASE_URL;
 
 const formRecuperacion = document.getElementById("recovery-form");
@@ -6,8 +8,10 @@ const usuarioARecuperar = document.getElementById("usuario-recuperar");
 const formVerificacion = document.getElementById("recovery-form-modal");
 const formNuevaContrasena = document.getElementById("recovery-form-nueva");
 const pasoNuevoCodigo = document.getElementById("paso-nuevo-codigo");
-
-
+const elementoCodigo = document.getElementById("valor-nuevo-codigo");
+const botonCopiar = document.getElementById("boton-copiar-codigo");
+const estadoCopiado = document.getElementById("estado-copiado");
+const botonContinuar = document.getElementById("boton-continuar");
 
 let nombreVerificado = "";
 let codigoVerificado = "";
@@ -107,14 +111,30 @@ formNuevaContrasena.addEventListener("submit", async (event) => {
     codigoVerificado = "";
     status.textContent = "";
     formNuevaContrasena.hidden = true;
-    document.getElementById("valor-nuevo-codigo").textContent = contenido.codigo;
-    pasoNuevoCodigo.hidden = false;
+    mostrarCodigoNuevo(contenido.codigo);
   } catch {
     status.textContent = "No se pudo conectar con el servidor.";
   }
 });
 
-document.getElementById("boton-ir-login").addEventListener("click", () => {
+function mostrarCodigoNuevo(codigo) {
+  elementoCodigo.textContent = codigo;
+  estadoCopiado.textContent = "";
+  estadoCopiado.classList.remove("is-success");
+  botonContinuar.disabled = true;
+  pasoNuevoCodigo.hidden = false;
+}
+
+activarCopiadoCodigo({
+  elementoCodigo,
+  botonCopiar,
+  estadoCopiado,
+  botonContinuar,
+  estaVisible: () => pasoNuevoCodigo.hidden === false,
+});
+
+botonContinuar.addEventListener("click", () => {
+  if (botonContinuar.disabled) return;
   window.location.href = "/inicio";
 });
 

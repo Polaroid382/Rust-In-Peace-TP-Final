@@ -84,10 +84,23 @@
         <div id="paso-nuevo-codigo" hidden>
           <p class="brand">Ludoteca</p>
           <h2>Contraseña actualizada</h2>
-          <p class="intro">Tu código anterior ya no sirve. Guardá el nuevo, se muestra una sola vez:</p>
-          <div class="caja-codigo-recuperacion"><code id="valor-nuevo-codigo"></code></div>
+          <p class="intro intro-ventana">
+            Tu código anterior ya no sirve. Este es tu nuevo código de recuperación, se muestra una sola vez.
+          </p>
+
+          <div class="caja-codigo-recuperacion">
+            <code id="valor-nuevo-codigo"></code>
+          </div>
+
+          <p class="status estado-copiado" id="estado-copiado" role="status" aria-live="polite"></p>
+
           <div class="acciones-ventana">
-            <button type="button" id="boton-ir-login" class="btn-primary">Ir a iniciar sesión</button>
+            <button type="button" id="boton-copiar-codigo" class="boton-secundario">
+              Copiar código
+            </button>
+            <button type="button" id="boton-continuar" class="btn-primary" disabled>
+              Continuar
+            </button>
           </div>
         </div>
      </dialog>
