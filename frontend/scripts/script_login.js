@@ -6,21 +6,8 @@ const form = document.getElementById("login-form");
 const statusSesion = document.getElementById("login-status");
 const pass = document.getElementById("pass");
 const toggle = document.getElementById("toggle");
-const iconoToggle = toggle.querySelector("img");
-const testCookie = document.getElementById("testCookie");
 
 activarToggle(pass, toggle);
-
-testCookie.addEventListener("click", async (event) => {
-  event.preventDefault();
-  console.log("clic en testCookie");
-  const res = await fetch(`${backend}/`, {
-    method: "GET",
-    credentials: "include",
-  });
-  const wea = await res.text();
-  mostrarEstado(wea || "No se pudo iniciar sesión.", res.ok);
-});
 
 function mostrarEstado(mensaje, fueExitoso) {
   statusSesion.textContent = mensaje;

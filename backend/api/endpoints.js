@@ -34,7 +34,6 @@ export const router = express.Router();
 
 async function validarCookie(cookie) {
   const token = cookie.tokenSesion;
-  console.log(cookie)
   if (token === undefined) {
     throw new Error("No se recibió la cookie de sesión.", { cause: "NO_COOKIE" });
     //Si no hay cookie de sesión hay que manejarlo acá
@@ -104,23 +103,7 @@ router.post("/", limiteLogin, async (req, res) => {
       default: res.status(500).send(`error interno del servidor: ${err.message}`); return;
     }
   }
-
 })
-
-router.get("/", async (req, res) => {
-  const cookie = req.cookies;
-  try {
-    await validarCookie(cookie);
-  } catch (err) {
-    switch (err.cause) {
-      case "INVALID_COOKIE": res.status(401).send(err.message); return;
-      case "EXPIRED_COOKIE": res.status(401).cookie("tokenSesion", 0, { httpOnly: true, sameSite: "lax", maxAge: -1, path: "/" }).send(err.message); return;
-      default: res.status(500).send(`error interno del servidor: ${err.message}`); return;
-    }
-  }
-  res.status(200).send("Cookie recibida correctamente.");
-})
-
 // Valida la cookie de sesión en la DB y devuelve el nombre del usuario si está autenticado
 router.get("/perfil", async (req, res) => {
   try {
