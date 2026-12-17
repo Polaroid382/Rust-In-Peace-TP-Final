@@ -5,12 +5,19 @@
 }
 
 .editorial-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 22px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.editorial-actions {
+  margin-top: auto;
+  padding-top: 18px;
 }
 
 .editorial-card h2 {
