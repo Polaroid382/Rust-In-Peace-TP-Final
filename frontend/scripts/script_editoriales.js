@@ -38,6 +38,23 @@ function esc(value) {
     .replace(/'/g, "&#39;");
 }
 
+async function leerRespuesta(response) {
+  const texto = await response.text();
+  if (!texto.trim()) return {};
+
+  try {
+    const data = JSON.parse(texto);
+    if (typeof data === "string") {
+      return response.ok ? { mensaje: data } : { error: data };
+    }
+    if (data && typeof data === "object" && !Array.isArray(data)) return data;
+  } catch {
+    // Algunas respuestas del servidor pueden ser texto plano.
+  }
+
+  return response.ok ? { mensaje: texto } : { error: texto };
+}
+
 function enlaceWeb(value) {
   if (!value) return null;
   try {
@@ -211,7 +228,7 @@ els.form.addEventListener("submit", async (event) => {
       },
     );
 
-    const data = await response.json();
+    const data = await leerRespuesta(response);
     if (!response.ok) {
       if (response.status === 401) {
         state.logueado = false;
@@ -219,6 +236,22 @@ els.form.addEventListener("submit", async (event) => {
         render();
       }
       mostrarError(data.error || `No se pudo ${editing ? "editar" : "agregar"} la editorial.`);
+      return;
+    }
+
+    if (!Number.isInteger(data.id) || typeof data.nombre !== "string") {
+      state.query = "";
+      els.search.value = "";
+      els.dialog.close();
+      els.form.reset();
+      state.editingId = null;
+      await loadEditoriales();
+      if (!state.loadError) {
+        setStatus(
+          `Editorial ${editing ? "actualizada" : "agregada"} correctamente.`,
+          "success",
+        );
+      }
       return;
     }
 
