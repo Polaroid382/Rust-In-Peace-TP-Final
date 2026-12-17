@@ -285,4 +285,6 @@ els.form.addEventListener("submit", async (event) => {
   }
 });
 
-Promise.all([checkSession(), loadEditoriales()]);
+// Se vuelve a dibujar cuando están las dos cosas: si la sesión se verificaba después
+// de cargar las editoriales, las tarjetas quedaban sin el botón de Editar.
+Promise.all([checkSession(), loadEditoriales()]).then(() => render());
