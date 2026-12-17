@@ -31,7 +31,8 @@ Trabajo final integrador de Introducción al Desarrollo de Software (cátedra Ca
 | Límite de intentos (rate limit) en login, registro y recuperación | Listo |
 | Esquema de base de datos y datos de ejemplo | Listo |
 | Catálogo de juegos (landing) | En progreso: hoy muestra una tarjeta de ejemplo |
-| Amigos, colecciones, partidas, editoriales y reseñas | Pendiente: las páginas existen pero están vacías |
+| Editoriales: listado, búsqueda, alta, edición y baja | Listo |
+| Amigos, colecciones, partidas y reseñas | Pendiente: las páginas existen pero están vacías |
 
 ## Tecnologías
 
@@ -137,7 +138,7 @@ Importante:
 │   ├── routes/                   # Rutas HTTP: validan la entrada y arman la respuesta
 │   │   ├── auth.js               # Login, perfil, logout, registro, recuperación y rate limit
 │   │   ├── juegos.js             # CRUD de juegos (/api/juegos)
-│   │   └── editoriales.js        # Alta, listado y edición de editoriales (/api/editoriales)
+│   │   └── editoriales.js        # CRUD de editoriales (/api/editoriales)
 │   ├── middleware/
 │   │   ├── sesion.js             # validarCookie y exigirSesion (protege rutas)
 │   │   └── portadas.js           # Subida de imágenes con multer y manejo de uploads/
@@ -174,7 +175,7 @@ Importante:
 | `/amigos` | `landing/amigos.html` | Amigos (pendiente) |
 | `/colecciones` | `landing/colecciones.html` | Colecciones (pendiente) |
 | `/partidas` | `landing/partidas.html` | Partidas (pendiente) |
-| `/editoriales` | `landing/editoriales.html` | Editoriales (pendiente) |
+| `/editoriales` | `landing/editoriales.html` | Editoriales: listado, búsqueda y, con sesión, alta, edición y baja |
 | `/resenias` | `landing/resenias.html` | Reseñas (pendiente) |
 
 El encabezado de navegación (`landing/header.html`) se carga dinámicamente y muestra el nombre del usuario con el menú "Cerrar sesión" si hay una sesión válida, o los enlaces a "Iniciar Sesión" y "Registrate!" si no.
@@ -201,9 +202,11 @@ Catálogo (responden JSON; los errores vienen en el campo `error`):
 | `POST` | `/api/juegos` | Crea un juego (`multipart/form-data`, portada opcional en el campo `portada`: JPG, PNG o WEBP de hasta 3 MB) | Sí |
 | `PUT` | `/api/juegos/:id` | Edita un juego; si llega una portada nueva, reemplaza a la anterior | Sí |
 | `DELETE` | `/api/juegos/:id` | Borra el juego y su portada (`409` si tiene partidas, reseñas o colecciones) | Sí |
-| `GET` | `/api/editoriales` | Lista las editoriales | No |
-| `POST` | `/api/editoriales` | Crea una editorial (`409` si el nombre ya existe) | Sí |
+| `GET` | `/api/editoriales` | Lista las editoriales, cada una con `cantJuegos` | No |
+| `GET` | `/api/editoriales/:id` | Devuelve una editorial | No |
+| `POST` | `/api/editoriales` | Crea una editorial (`409` si el nombre ya existe, sin distinguir mayúsculas) | Sí |
 | `PUT` | `/api/editoriales/:id` | Edita una editorial | Sí |
+| `DELETE` | `/api/editoriales/:id` | Borra una editorial (`409` si tiene juegos) | Sí |
 | `GET` | `/uploads/:archivo` | Sirve las portadas | No |
 
 Validaciones de entrada:
