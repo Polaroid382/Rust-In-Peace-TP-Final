@@ -137,24 +137,20 @@ juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
     return;
   }
 
-  const previo = await db.query("SELECT portada FROM juegos WHERE juego_id = $1", [id]);
-  if (previo.rowCount === 0) {
-    await borrarPortada(req.file?.filename);
-    res.status(404).json({ error: "Juego no encontrado." });
-    return;
-  }
-  const portadaVieja = previo.rows[0].portada;
-
+  // La portada vieja se lee y se reemplaza en una sola consulta (sin carrera entre dos PUT).
+  let resultado;
   try {
-    await db.query(
-      `UPDATE juegos
+    resultado = await db.query(
+      `UPDATE juegos j
           SET nombre = $1, anio_lanzamiento = $2, editorial_id = $3, diseniador = $4,
               min_jugadores = $5, max_jugadores = $6, decripcion = $7, puntos_victoria = $8,
-              admite_empate = $9, portada = $10
-        WHERE juego_id = $11`,
+              admite_empate = $9, portada = COALESCE($10, j.portada)
+         FROM (SELECT portada FROM juegos WHERE juego_id = $11 FOR UPDATE) AS previo
+        WHERE j.juego_id = $11
+        RETURNING previo.portada AS portada_vieja`,
       [
         v.nombre, v.anio, v.editorialId, v.diseniador, v.min,
-        v.max, v.descripcion, v.puntos, v.admiteEmpate, req.file?.filename ?? portadaVieja, id,
+        v.max, v.descripcion, v.puntos, v.admiteEmpate, req.file?.filename ?? null, id,
       ],
     );
   } catch (err) {
@@ -165,8 +161,13 @@ juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
     }
     throw err;
   }
+  if (resultado.rowCount === 0) {
+    await borrarPortada(req.file?.filename);
+    res.status(404).json({ error: "Juego no encontrado." });
+    return;
+  }
   // Recién ahora, con la base ya actualizada, se borra la portada reemplazada.
-  if (req.file) await borrarPortada(portadaVieja);
+  if (req.file) await borrarPortada(resultado.rows[0].portada_vieja);
   res.json({ id });
 });
 
