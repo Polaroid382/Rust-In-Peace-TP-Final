@@ -1,5 +1,6 @@
 // Página de amigos: buscar usuarios, mandar solicitudes, aceptarlas o rechazarlas,
-// cancelar las enviadas y ver la lista de amigos. Todo exige sesión iniciada.
+// cancelar las enviadas, ver y eliminar amigos, y bloquear o desbloquear usuarios.
+// Todo exige sesión iniciada.
 
 const BASE_URL = window.BASE_URL ?? "http://localhost:3000"; // viene de config.js
 const API = `${BASE_URL}/api/amigos`;
@@ -9,7 +10,7 @@ const FETCH_OPTS = { credentials: "include" };
 const MIN_BUSQUEDA = 2;
 
 const state = {
-  relaciones: { amigos: [], recibidas: [], enviadas: [] },
+  relaciones: { amigos: [], recibidas: [], enviadas: [], bloqueados: [] },
   query: "",
   resultados: [], // usuarios encontrados, cada uno con su relación conmigo
   busquedaId: 0, // para descartar respuestas de búsquedas viejas
@@ -27,6 +28,7 @@ const els = {
     recibidas: { ul: $("lista-recibidas"), vacio: $("vacio-recibidas"), count: $("count-recibidas") },
     enviadas: { ul: $("lista-enviadas"), vacio: $("vacio-enviadas"), count: $("count-enviadas") },
     amigos: { ul: $("lista-amigos"), vacio: $("vacio-amigos"), count: $("count-amigos") },
+    bloqueados: { ul: $("lista-bloqueados"), vacio: $("vacio-bloqueados"), count: $("count-bloqueados") },
   },
 };
 
@@ -85,18 +87,23 @@ function botonesSegun(persona, relacion) {
   const boton = (accion, texto, clase, etiqueta) =>
     `<button type="button" class="${clase} btn-sm" data-accion="${accion}" data-id="${id}" aria-label="${etiqueta} ${nombre}">${texto}</button>`;
 
+  const bloquear = boton("bloquear", "Bloquear", "btn-quiet", "Bloquear a");
+
   switch (relacion) {
     case "ninguna":
-      return boton("enviar", "Enviar solicitud", "btn-accent", "Enviar solicitud de amistad a");
+      return boton("enviar", "Enviar solicitud", "btn-accent", "Enviar solicitud de amistad a") + bloquear;
     case "recibida":
       return (
         boton("aceptar", "Aceptar", "btn-accent", "Aceptar la solicitud de") +
-        boton("rechazar", "Rechazar", "btn-ghost", "Rechazar la solicitud de")
+        boton("rechazar", "Rechazar", "btn-ghost", "Rechazar la solicitud de") +
+        bloquear
       );
     case "enviada":
       return boton("cancelar", "Cancelar", "btn-ghost", "Cancelar la solicitud a");
     case "amigos":
-      return boton("eliminar", "Eliminar", "btn-ghost", "Eliminar de tus amigos a");
+      return boton("eliminar", "Eliminar", "btn-ghost", "Eliminar de tus amigos a") + bloquear;
+    case "bloqueado":
+      return boton("desbloquear", "Desbloquear", "btn-ghost", "Desbloquear a");
     default:
       return "";
   }
@@ -107,6 +114,7 @@ const META_POR_RELACION = {
   amigos: () => "Ya son amigos",
   enviada: () => "Solicitud enviada",
   recibida: () => "Te mandó una solicitud",
+  bloqueado: () => "Lo bloqueaste",
 };
 
 function renderPersona(persona, relacion, meta) {
@@ -137,7 +145,7 @@ function renderResultados() {
 }
 
 function renderListas() {
-  const { recibidas, enviadas, amigos } = state.relaciones;
+  const { recibidas, enviadas, amigos, bloqueados } = state.relaciones;
   const dibujar = (clave, items, relacion, meta) => {
     const lista = els.listas[clave];
     lista.ul.innerHTML = items.map((u) => renderPersona(u, relacion, meta(u))).join("");
@@ -147,6 +155,7 @@ function renderListas() {
   dibujar("recibidas", recibidas, "recibida", (u) => `Te la mandó el ${formatearFecha(u.fecha)}`);
   dibujar("enviadas", enviadas, "enviada", (u) => `Enviada el ${formatearFecha(u.fecha)}`);
   dibujar("amigos", amigos, "amigos", (u) => `Amigos desde el ${formatearFecha(u.fecha)}`);
+  dibujar("bloqueados", bloqueados, "bloqueado", (u) => `Bloqueado el ${formatearFecha(u.fecha)}`);
 }
 
 function mostrarSinSesion() {
@@ -212,11 +221,28 @@ const ACCIONES = {
     pedido: (id) => ({ ruta: `/${id}`, opciones: { method: "DELETE" } }),
     exito: (nombre) => `Eliminaste a ${nombre} de tus amigos.`,
   },
+  bloquear: {
+    confirmar: (nombre) =>
+      `¿Bloquear a ${nombre}? Si son amigos o hay una solicitud entre ustedes, se borra, y no te va a poder encontrar ni mandarte solicitudes.`,
+    pedido: (id) => ({
+      ruta: "/bloqueos",
+      opciones: {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuarioId: Number(id) }),
+      },
+    }),
+    exito: (nombre) => `Bloqueaste a ${nombre}.`,
+  },
+  desbloquear: {
+    pedido: (id) => ({ ruta: `/bloqueos/${id}`, opciones: { method: "DELETE" } }),
+    exito: (nombre) => `Desbloqueaste a ${nombre}.`,
+  },
 };
 
 function nombreDe(id) {
-  const { amigos, recibidas, enviadas } = state.relaciones;
-  const persona = [...state.resultados, ...amigos, ...recibidas, ...enviadas].find(
+  const { amigos, recibidas, enviadas, bloqueados } = state.relaciones;
+  const persona = [...state.resultados, ...amigos, ...recibidas, ...enviadas, ...bloqueados].find(
     (u) => String(u.id) === String(id),
   );
   return persona?.nombre ?? "ese usuario";

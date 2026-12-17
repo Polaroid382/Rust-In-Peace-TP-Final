@@ -142,6 +142,21 @@
   cursor: wait;
 }
 
+/* Acción secundaria y delicada (Bloquear): sin fondo, para que no compita con las principales */
+.btn-quiet {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.btn-quiet:hover,
+.btn-quiet:focus-visible {
+  color: #ffb3a8;
+  text-decoration: underline;
+}
+
 /* Un enlace con aspecto de botón */
 .btn-link {
   display: inline-flex;

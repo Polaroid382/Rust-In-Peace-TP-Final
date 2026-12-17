@@ -11,6 +11,8 @@ import {
   rechazarSolicitud,
   cancelarSolicitud,
   eliminarAmigo,
+  bloquearUsuario,
+  desbloquearUsuario,
 } from "../services/amigos.js";
 
 export const amigosRouter = express.Router();
@@ -34,7 +36,7 @@ amigosRouter.get("/usuarios", async (req, res) => {
   res.json(await buscarUsuarios(req.usuario.user_id, texto));
 });
 
-// Amigos y solicitudes: { amigos, recibidas, enviadas }
+// Amigos, solicitudes y bloqueados: { amigos, recibidas, enviadas, bloqueados }
 amigosRouter.get("/", async (req, res) => {
   res.json(await listarRelaciones(req.usuario.user_id));
 });
@@ -45,7 +47,16 @@ const STATUS_POR_CAUSA = {
   YA_AMIGOS: 409,
   YA_ENVIADA: 409,
   YA_RECIBIDA: 409,
+  BLOQUEADO: 409,
+  NO_DISPONIBLE: 409,
 };
+
+// Traduce los errores conocidos del servicio a su status; los demás siguen al manejador global.
+function responderError(err, res) {
+  const status = STATUS_POR_CAUSA[err.cause];
+  if (!status) throw err;
+  res.status(status).json({ error: err.message });
+}
 
 // Mandar solicitud: POST /api/amigos/solicitudes  { receptorId }
 amigosRouter.post("/solicitudes", async (req, res) => {
@@ -58,9 +69,7 @@ amigosRouter.post("/solicitudes", async (req, res) => {
     const receptor = await enviarSolicitud(req.usuario.user_id, receptorId);
     res.status(201).json({ ...receptor, relacion: "enviada" });
   } catch (err) {
-    const status = STATUS_POR_CAUSA[err.cause];
-    if (!status) throw err;
-    res.status(status).json({ error: err.message });
+    responderError(err, res);
   }
 });
 
@@ -103,6 +112,33 @@ amigosRouter.delete("/:id", async (req, res) => {
   if (id === null) return;
   if (!(await eliminarAmigo(req.usuario.user_id, id))) {
     res.status(404).json({ error: "Este usuario no está entre tus amigos." });
+    return;
+  }
+  res.status(204).end();
+});
+
+// Bloquear: POST /api/amigos/bloqueos  { usuarioId }. Borra la amistad o las solicitudes
+// que hubiera; el bloqueado deja de ver a quien lo bloqueó.
+amigosRouter.post("/bloqueos", async (req, res) => {
+  const usuarioId = leerId(req.body?.usuarioId);
+  if (usuarioId === null) {
+    res.status(400).json({ error: "Falta el usuario que querés bloquear." });
+    return;
+  }
+  try {
+    await bloquearUsuario(req.usuario.user_id, usuarioId);
+    res.status(201).json({ id: usuarioId, relacion: "bloqueado" });
+  } catch (err) {
+    responderError(err, res);
+  }
+});
+
+// Desbloquear a :id
+amigosRouter.delete("/bloqueos/:id", async (req, res) => {
+  const id = idDeUsuario(req, res);
+  if (id === null) return;
+  if (!(await desbloquearUsuario(req.usuario.user_id, id))) {
+    res.status(404).json({ error: "No tenés bloqueado a este usuario." });
     return;
   }
   res.status(204).end();
