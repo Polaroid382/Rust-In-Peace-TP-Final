@@ -139,3 +139,15 @@ async function borrarPendiente(solicitante, receptor) {
 
 export const rechazarSolicitud = (yo, otro) => borrarPendiente(otro, yo);
 export const cancelarSolicitud = (yo, otro) => borrarPendiente(yo, otro);
+
+// Termina una amistad, sin importar quién mandó la solicitud original. Se borra la fila,
+// así cualquiera de los dos puede volver a mandar una solicitud. False si no eran amigos.
+export async function eliminarAmigo(yo, otro) {
+  const resultado = await db.query(
+    `DELETE FROM amigos
+      WHERE ((solicitante_id = $1 AND receptor_id = $2) OR (solicitante_id = $2 AND receptor_id = $1))
+        AND estado_solicitud = 'aceptada'`,
+    [yo, otro],
+  );
+  return resultado.rowCount > 0;
+}
