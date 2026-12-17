@@ -372,6 +372,46 @@
   font-size: 13px;
 }
 
+/* ---------- Página Reseñas ---------- */
+.resenias-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.resenias-filtros .field {
+  flex: 0 1 220px;
+  margin: 0;
+}
+
+.resenias-filtros .chips {
+  margin: 0;
+}
+
+.resenias-pagina .resenias-lista {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.resenias-pagina .resenia {
+  padding: 18px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.resenias-pagina .resenia.is-mia {
+  border-color: rgba(242, 162, 127, 0.35);
+}
+
+.resenias-nota {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 @media (max-width: 520px) {
   .resenias-dialog {
     padding: 20px;
