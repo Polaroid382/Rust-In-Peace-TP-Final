@@ -2,7 +2,7 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { verificarUsuario, crearSesion, DURACION_RECORDARME_MS } from "./login.js";
 import { hashearContrasena, generarCodigoRecuperacion, verificarCodigoRecuperacion } from "../security/crypto.js";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 const limiteLogin = rateLimit({
   windowMs: 15 * 60 * 1000,
