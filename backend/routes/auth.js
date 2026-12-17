@@ -84,9 +84,9 @@ authRouter.post("/", limiteLogin, async (req, res) => {
     res.cookie("tokenSesion", sesion.token, opcionesCookie);
     res.status(200).send("sesión iniciada correctamente");
   } catch (err) {
-    switch (err.cause) {
-      case "USER_NOT_FOUND": res.status(404).send(err.message); return;
-      case "INVALID_CREDENTIALS": res.status(401).send(err.message); return;
+    if (err.cause === "INVALID_CREDENTIALS") {
+      res.status(401).send(err.message);
+      return;
     }
     console.error("Error en el login:", err);
     res.status(500).send(ERROR_INTERNO);
