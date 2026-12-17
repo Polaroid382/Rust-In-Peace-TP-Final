@@ -236,24 +236,24 @@ Algunas restricciones relevantes:
 - Un jugador de una partida es un usuario registrado **o** un invitado por nombre, nunca ambos ni ninguno.
 - Nadie puede enviarse una solicitud de amistad a sí mismo, y un índice único evita solicitudes duplicadas entre el mismo par de usuarios, sin importar quién la envió.
 
-El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, partidas, colecciones y relaciones de amistad. Las contraseñas de esos usuarios están hasheadas; para probar el flujo de recuperación conviene registrar un usuario nuevo y guardar el código que se muestra.
+El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, partidas, colecciones y relaciones de amistad.
 
 ### Usuarios de ejemplo
 
 El seed crea 10 usuarios para desarrollo (`lucia_m`, `tomas_r`, `valen_g`, `mateo_s`, `camila_p`, `nico_d`, `sofia_l`, `diego_f`, `martina_v` y `lucas_b`, con `user_id` del 1 al 10). La contraseña de cada uno es `contraseñaid` seguido de su `user_id` (por ejemplo, `lucia_m` usa `contraseñaid1`).
 
-| user_id | Código de recuperación |
-| --- | --- |
-| 1 | `ce121f5307237d35-a0b19ed4e031e6c3-939e46c4b3de56f8-fce68758f4babf55` |
-| 2 | `100b01b240aa9186-5697decacaa8ee4f-5f2e674eef306530-290bf4c6ae1a1528` |
-| 3 | `c1f87d603ad96d4d-bf0442ab7f844fa7-3c6341470c76980b-8ec73a69ac69fdc7` |
-| 4 | `d678fbd379d34d95-2e83e03a3461cd7f-8fa240c2a11f8905-5b023f8ac2eee4fd` |
-| 5 | `167210a0fc327fa8-c0637e4f3ffe74bb-e716648fc9085283-699c5eb1b26e6865` |
-| 6 | `9c0b9b3034cb79f6-07635d1bbf80840e-35a3999462eb0e06-aff33437cfe94b02` |
-| 7 | `b1a04fa4dfbaf42f-ff33a0d3137e53bc-4ffad46fa561697a-cbacb18f07cea399` |
-| 8 | `a9e8e8d88797a706-9cd99b22fe7b2135-87df4b5261f75b21-28a528e3a8b2e85c` |
-| 9 | `f4567218bb8952aa-4ff74999d4e67f30-e208762c51ef7f37-81e961b5f3fc9ebc` |
-| 10 | `a537293a2448325f-9ae0ece7c7fb4560-61699574ffaeef69-f328bcb3fe0fe41a` |
+| user_id |nombre| Código de recuperación |
+| --- | --- | --- |
+| 1 | `lucia_m` |`ce121f5307237d35-a0b19ed4e031e6c3-939e46c4b3de56f8-fce68758f4babf55` |
+| 2 | `tomas_r` |`100b01b240aa9186-5697decacaa8ee4f-5f2e674eef306530-290bf4c6ae1a1528` |
+| 3 | `valen_g` |`c1f87d603ad96d4d-bf0442ab7f844fa7-3c6341470c76980b-8ec73a69ac69fdc7` |
+| 4 | `mateo_s` |`d678fbd379d34d95-2e83e03a3461cd7f-8fa240c2a11f8905-5b023f8ac2eee4fd` |
+| 5 | `camila_p` |`167210a0fc327fa8-c0637e4f3ffe74bb-e716648fc9085283-699c5eb1b26e6865` |
+| 6 | `nico_d` |`9c0b9b3034cb79f6-07635d1bbf80840e-35a3999462eb0e06-aff33437cfe94b02` |
+| 7 | `sofia_l` |`b1a04fa4dfbaf42f-ff33a0d3137e53bc-4ffad46fa561697a-cbacb18f07cea399` |
+| 8 | `diego_f` |`a9e8e8d88797a706-9cd99b22fe7b2135-87df4b5261f75b21-28a528e3a8b2e85c` |
+| 9 | `martina_v` |`f4567218bb8952aa-4ff74999d4e67f30-e208762c51ef7f37-81e961b5f3fc9ebc` |
+| 10 | `lucas_b` |`a537293a2448325f-9ae0ece7c7fb4560-61699574ffaeef69-f328bcb3fe0fe41a` |
 
 Son datos solo para desarrollo. Si cambiás la contraseña de un usuario de ejemplo con su código, ese código se invalida y se genera uno nuevo; para volver a los originales, usá `docker compose down -v` y levantá de nuevo.
 
