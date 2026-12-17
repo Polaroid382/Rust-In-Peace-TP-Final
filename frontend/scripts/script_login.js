@@ -1,24 +1,13 @@
 import { activarToggle } from "./funciones_compartidas.js";
 
+const backend = window.BASE_URL;
+
 const form = document.getElementById("login-form");
 const statusSesion = document.getElementById("login-status");
 const pass = document.getElementById("pass");
 const toggle = document.getElementById("toggle");
-const iconoToggle = toggle.querySelector("img");
-const testCookie = document.getElementById("testCookie");
 
 activarToggle(pass, toggle);
-
-testCookie.addEventListener("click", async (event) => {
-  event.preventDefault();
-  console.log("clic en testCookie");
-  const res = await fetch("http://localhost:3000/", {
-    method: "GET",
-    credentials: "include",
-  });
-  const wea = await res.text();
-  mostrarEstado(wea || "No se pudo iniciar sesión.", res.ok);
-});
 
 function mostrarEstado(mensaje, fueExitoso) {
   statusSesion.textContent = mensaje;
@@ -36,7 +25,7 @@ form.addEventListener("submit", async (event) => {
   mostrarEstado("Verificando credenciales...", false);
 
   try {
-    const res = await fetch("http://localhost:3000/", {
+    const res = await fetch(`${backend}/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

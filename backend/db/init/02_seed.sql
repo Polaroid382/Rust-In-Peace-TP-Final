@@ -1,15 +1,15 @@
 -- 1. 10 usuarios (user_id 1..10)
 INSERT INTO users (nombre, pass_hash, hash_codigo_recuperacion) VALUES
-('lucia_m', '$2b$12$zm74rrVumFWd7ZpWBmuZUe68P05/DainqtTbhAIGkzf8nMNXPyapK', '$2b$12$3IAS8KKK0AJVftZ5HxqsUuQFkq8XwywtNVKvi39ayJxTv4635TCCW'),
-('tomas_r', '$2b$12$iVvYv2L/6qN5.MXUcsoZTub50KmdeYmVFwfYsatgBGz4U/RfzvWRO', '$2b$12$Y2HfxQcm38rjoOGjbILi.eg/b4jwKHw3C3yDqC987HLjrwCAAUnni'),
-('valen_g', '$2b$12$Ljnr27VQJvHd/uq168VF2eZJWw/7HabqaeKh.Y.oQ.OCmaXXSjmLW', '$2b$12$O52VTGkFozznbyCP1DZHuumLU4VXzHFUNLXT5wQ0z.TlXDOWfOojK'),
-('mateo_s', '$2b$12$ASzM50pK5FpNKca7EsGEhuSnWnMXMcC/uNDXMpfRYl/qua2xf8L3S', '$2b$12$ZCngDHKsgRi4z4JYsG97wePZkHhHVrwHTDLCMcqgnxPZVUJEz0sc2'),
-('camila_p', '$2b$12$chAOjBw2nYROI7PyHNuvw.MROl3UjpWsRevzjcgKaXqhEk1TdEFHy', '$2b$12$Y4aJuRvb0mv6t7vh9AA6JOqiWHk/TBnZEIuW6vyxAzKQR0Gw2jPUG'),
-('nico_d', '$2b$12$OVt1u0uKDAAZhxNp1W7vj.bYpzVBQvODw5e8oEsHGbaruSFfVewfG', '$2b$12$rqAN01JD/FPrpmbjLN2RwOKWI9vKKD3Qs7bEbygJHt2iOkZJ0hmTq'),
-('sofia_l', '$2b$12$IuMCpZ/FchXuGD0Ju1eKB.yp4Lk10aCpXjuQjQQdKQac1rZ3htAw6', '$2b$12$N7fPnzk5796oawANGKAEHOsDicu9txrcRUqAWDxXcn9WerKaGP2j.'),
-('diego_f', '$2b$12$1GDBQ.S0Xp05SRrOX0f.Jeua8saqN5AhBXML4eiOuIAtxDHN/nSGW', '$2b$12$JM06HJWvEnObDIMRONsDiOfPXQ2jlfIO79pXJyGngR8XTl2YpezZm'),
-('martina_v', '$2b$12$nrnhLjVFY9piBXk3VgJm7uBkRJyVklEa.C0VHbRjA6XwYFJK1RQLa', '$2b$12$qsi6dcCIFtH3swE6gHPECu3Da/LLUiVGsYSouujdOFut9GIQLdaRe'),
-('lucas_b', '$2b$12$SriXkbn9tZ0N58quh.QAFuLfBaeWihsxlAInNmnVejRHVFdiGsAVC', '$2b$12$6CtW.qn5fVW5rdqcTn5yoO5NM4tbdr3y3JRivyS4yu2.gtedhM6em');
+('lucia_m', '$2b$12$1cZejITO26XUaRHgs9PJMuog2PwYfmTCLcbbgbEadELGDLj38KSJe', '$2b$12$3Ub4r8YVi6kPnvbkdMZSPuHUPlhTBXXcOedqNSQB6jejRpMjb34xW'),
+('tomas_r', '$2b$12$vgezIg9lWBKRkfV8cFjKouLWouS3qb7p9ez5O.q/.7DlOjLR44tIe', '$2b$12$PZO.NJafNCh7PPYtMgjAVeJloeAlTNYYRlBR4q7NQze/mXJ/Hou86'),
+('valen_g', '$2b$12$zx0qLTmKOUCSKM7pzAR.Tub0YBISMPqvqQGdT/jSVgNRApYSlBoU.', '$2b$12$wX9C7LBycOtnurk6MM/0HuK3OWRBaZW.AtIJiyho/FfUFMgqRF4PC'),
+('mateo_s', '$2b$12$LvSI9bLzCe43CDxTZkArdeoTeFEucz9uh2E76f9eLfDi1nMJ5enb6', '$2b$12$Mk.AT9rtaVyBXC8EsmaLXOdLL84wOUqd7gbzTQSjzg1VR.gty8ely'),
+('camila_p', '$2b$12$eNOXOwksqYdrTRQDYtky.OQBCAaLxwZWcIP8016gwYdEY3k9egnZa', '$2b$12$q7DRtr/b/Hbbkxwmy.u16e4LKehUdcMfov6JzBQeMG1HnMMr5CYSC'),
+('nico_d', '$2b$12$T0QGAptcRbJQr7Sn4w70QOz6kGk6TYRZY9mcT40U361fu0eT46B6e', '$2b$12$2IlIRGxgNntenzDPhAHtNOTVtsSjzIyxKUZ0jmdgaOODc5MR4qOEO'),
+('sofia_l', '$2b$12$ZFkfo46auXP6eNEzv/2OiebvQaaEF/VhyYb09kJnZNfBF/jWJozFC', '$2b$12$eDRle4C697.5D9st7rM6o.5uIHaEpbgAJchXryoS3R4JWQXHipEem'),
+('diego_f', '$2b$12$GMC6ngOwz2mTkMlKzbzsYOH5YpcxBhOPxgAH/HSThyhaVrGgfgrHS', '$2b$12$KEho2uURxWWqNBxscDOKkOWdNfyZ3pPvGLRITAxQm4TjeoPUIplGu'),
+('martina_v', '$2b$12$9/jSOJbhcEjQJokwoz/RYuNj23okVT00XSPrzxnADREDzHzwQMLh.', '$2b$12$5x4CZS2Qk7tvXduGy2Zd2OG2F2R6/NGI8/mO8DNMGmpgNGo5mQMLO'),
+('lucas_b', '$2b$12$RBf0.i91AiXMM5jgCDlMH.i3Ppy6Byon6Ods.k/TFVdLzIxwuT6uW', '$2b$12$BFdonlB2cMREHImT.nC2LezvjoUZ5JOJV6JVelA86Wi8eIbPh8IM2');
 
 -- 2. 5 editoriales (editorial_id 1..5)
 INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo) VALUES

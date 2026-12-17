@@ -1,15 +1,17 @@
+const backend = window.BASE_URL;
+
 async function cargarPerfilUsuario() {
   const userProfileDiv = document.querySelector(".user-profile");
 
   try {
-    const respuesta = await fetch(`${window.BASE_URL}/perfil`, {
+    const respuesta = await fetch(`${backend}/perfil`, {
       method: "GET",
       credentials: "include"
     });
 
     if (respuesta.ok) {
       const datos = await respuesta.json();
-      
+
       userProfileDiv.innerHTML = `
         <div class="dropdown-usuario">
           <span id="btn-usuario" class="nombre-usuario">${datos.nombre} ▾</span>
@@ -38,7 +40,7 @@ async function cargarPerfilUsuario() {
       // Cierra sesion la toca el boton
      btnCerrarSesion.addEventListener("click", async () => {
       try {
-        const res = await fetch(`${window.BASE_URL}/logout`, {
+        const res = await fetch(`${backend}/logout`, {
           method: "POST",
           credentials: "include"
         });
@@ -52,7 +54,7 @@ async function cargarPerfilUsuario() {
     });
 
     } else {
-      
+
       userProfileDiv.innerHTML = `
         <a href="/inicio">Iniciar Sesión</a>
         <a href="/registros">Registrate!</a>
@@ -60,7 +62,7 @@ async function cargarPerfilUsuario() {
     }
   } catch (error) {
     console.error("Error al verificar sesión:", error);
-   
+
     userProfileDiv.innerHTML = `
       <a href="/inicio">Iniciar Sesión</a>
       <a href="/registros">Registrate!</a>
