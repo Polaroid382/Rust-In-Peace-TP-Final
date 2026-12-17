@@ -58,11 +58,14 @@ async function leerRespuesta(response) {
 }
 
 // Solo se enlazan URLs http(s), para no generar links javascript: o similares.
+// El texto visible va sin "https://", "www." ni la barra final: más corto y legible.
 function enlaceWeb(value) {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    const ruta = url.pathname === "/" ? "" : url.pathname.replace(/\/$/, "");
+    return { href: url.href, texto: url.host.replace(/^www\./, "") + ruta };
   } catch {
     return null;
   }
@@ -99,7 +102,7 @@ function renderEditorial(editorial) {
   const nombre = esc(editorial.nombre);
   const sitioWeb = enlaceWeb(editorial.sitioWeb);
   const sitioWebHtml = sitioWeb
-    ? `<a href="${esc(sitioWeb)}" target="_blank" rel="noopener noreferrer">${esc(editorial.sitioWeb)}</a>`
+    ? `<a href="${esc(sitioWeb.href)}" target="_blank" rel="noopener noreferrer">${esc(sitioWeb.texto)}</a>`
     : esc(editorial.sitioWeb) || "—";
   const correoHtml = editorial.correo
     ? `<a href="mailto:${esc(editorial.correo)}">${esc(editorial.correo)}</a>`
