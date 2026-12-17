@@ -58,7 +58,13 @@ Node.js y npm solo hacen falta si querés correr el backend fuera de Docker. Las
    cd Rust-In-Peace-TP-Final
    ```
 
-2. Crear el archivo `.env` en la raíz del proyecto a partir de `.env.ejemplo` (ver [Variables de entorno](#variables-de-entorno)). El archivo `.env` está en el `.gitignore`, así que no se sube al repositorio.
+2. Crear el archivo `.env` copiando la plantilla y ajustando los valores (ver [Variables de entorno](#variables-de-entorno)):
+
+   ```bash
+   cp .env.ejemplo .env
+   ```
+
+   El archivo `.env` está en el `.gitignore`, así que no se sube al repositorio.
 
 3. Levantar los servicios:
 
@@ -89,7 +95,7 @@ docker compose down -v              # apagar y borrar la base de datos (se vuelv
 
 ## Variables de entorno
 
-Copiá `.env.ejemplo` a `.env` y completá los valores. Ejemplo:
+Copiá `.env.ejemplo` a `.env` y completá los valores. La plantilla ya tiene el formato que espera Docker Compose (un valor por línea). Ejemplo:
 
 ```env
 DB_NAME=ludoteca
@@ -115,7 +121,7 @@ TZ=America/Argentina/Buenos_Aires
 
 Importante:
 
-- En `.env.ejemplo` aparecen aclaraciones como "(por defecto)" al lado de algunos valores. En tu `.env` dejá solo el valor, sin espacios alrededor del `=` ni comentarios.
+- Mantené el formato de la plantilla en tu `.env`: solo el valor, sin espacios alrededor del `=` ni comentarios en la misma línea. Cualquier texto extra pasa a formar parte del valor y rompe la configuración.
 - Si cambiás `FRONT_PORT`, el CORS del backend se ajusta solo, pero hay que reiniciar los servicios.
 - La URL del backend que usa el frontend está en `frontend/scripts/config.js` (`window.BASE_URL`, por defecto `http://localhost:3000`).
 
