@@ -10,6 +10,7 @@ import {
   aceptarSolicitud,
   rechazarSolicitud,
   cancelarSolicitud,
+  eliminarAmigo,
 } from "../services/amigos.js";
 
 export const amigosRouter = express.Router();
@@ -91,6 +92,17 @@ amigosRouter.delete("/solicitudes/:id", async (req, res) => {
   if (id === null) return;
   if (!(await cancelarSolicitud(req.usuario.user_id, id))) {
     res.status(404).json({ error: "No le mandaste una solicitud pendiente a este usuario." });
+    return;
+  }
+  res.status(204).end();
+});
+
+// Eliminar de mis amigos a :id (se borra la amistad)
+amigosRouter.delete("/:id", async (req, res) => {
+  const id = idDeUsuario(req, res);
+  if (id === null) return;
+  if (!(await eliminarAmigo(req.usuario.user_id, id))) {
+    res.status(404).json({ error: "Este usuario no está entre tus amigos." });
     return;
   }
   res.status(204).end();

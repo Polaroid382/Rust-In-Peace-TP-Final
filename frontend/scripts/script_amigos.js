@@ -95,6 +95,8 @@ function botonesSegun(persona, relacion) {
       );
     case "enviada":
       return boton("cancelar", "Cancelar", "btn-ghost", "Cancelar la solicitud a");
+    case "amigos":
+      return boton("eliminar", "Eliminar", "btn-ghost", "Eliminar de tus amigos a");
     default:
       return "";
   }
@@ -179,7 +181,8 @@ async function buscar() {
   if (!ok) setStatus(data.error || "No se pudo buscar.", "error");
 }
 
-// Cada acción: qué pedido hace y qué mensaje muestra si sale bien.
+// Cada acción: qué pedido hace, qué mensaje muestra si sale bien y, si es delicada,
+// qué pregunta antes de hacerla.
 const ACCIONES = {
   enviar: {
     pedido: (id) => ({
@@ -204,6 +207,11 @@ const ACCIONES = {
     pedido: (id) => ({ ruta: `/solicitudes/${id}`, opciones: { method: "DELETE" } }),
     exito: (nombre) => `Cancelaste la solicitud a ${nombre}.`,
   },
+  eliminar: {
+    confirmar: (nombre) => `¿Eliminar a ${nombre} de tus amigos?`,
+    pedido: (id) => ({ ruta: `/${id}`, opciones: { method: "DELETE" } }),
+    exito: (nombre) => `Eliminaste a ${nombre} de tus amigos.`,
+  },
 };
 
 function nombreDe(id) {
@@ -219,6 +227,7 @@ async function ejecutarAccion(boton) {
   const id = boton.dataset.id;
   if (!accion) return;
   const nombre = nombreDe(id);
+  if (accion.confirmar && !confirm(accion.confirmar(nombre))) return;
 
   // Mientras se procesa, se deshabilitan los botones de esa persona en toda la página.
   const botones = document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`);
