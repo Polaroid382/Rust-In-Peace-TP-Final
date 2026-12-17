@@ -22,7 +22,7 @@ formRecuperacion.addEventListener("submit", async (event) => {
 
   try {
     const res = await fetch(`${backend}/recuperar`, {
-     method: "POST",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
@@ -41,7 +41,10 @@ formRecuperacion.addEventListener("submit", async (event) => {
     usuarioARecuperar.textContent = contenido.nombre;
     statusRecuperacion.textContent = "";
     ventanaRecuperacion.showModal();
-  } catch (error) { console.log(error) };
+  } catch (error) {
+    console.log(error);
+    statusRecuperacion.textContent = "No se pudo conectar con el servidor.";
+  }
 });
 
 formVerificacion.addEventListener("submit", async (event) => {

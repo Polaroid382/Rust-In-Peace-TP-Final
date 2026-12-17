@@ -211,17 +211,17 @@ router.post("/registrar", limiteRegistro, async (req, res) => {
 
 //Recuperar contraseña.
 
-router.post("/recuperar", async (req, res) => {
+router.post("/recuperar", limiteRecuperacion, async (req, res) => {
 
   switch (true) {
     case req.body === undefined:
-      res.status(400).send("No se recibió el cuerpo de la solicitud.");
+      res.status(400).json({ mensaje: "No se recibió el cuerpo de la solicitud." });
       return;
     case req.body.nombre === undefined:
-      res.status(400).send("El nombre de usuario es obligatorio.");
+      res.status(400).json({ mensaje: "El nombre de usuario es obligatorio." });
       return;
     case typeof req.body.nombre !== "string" || req.body.nombre.trim().length < 3 || req.body.nombre.trim().length > 50:
-      res.status(400).send("El nombre de usuario debe ser una cadena de entre 3 y 50 caracteres.");
+      res.status(400).json({ mensaje: "El nombre de usuario debe ser una cadena de entre 3 y 50 caracteres." });
       return;
     default: break;
   }
