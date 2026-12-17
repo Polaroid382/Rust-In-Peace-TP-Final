@@ -5,7 +5,12 @@ import { leerId, leerTextoOpcional } from "../utils/validaciones.js";
 
 export const editorialesRouter = express.Router();
 
-const COLUMNAS = "editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo";
+// Cada editorial con la cantidad de juegos que la usan (sirve para saber si se puede borrar).
+const SELECT_EDITORIALES = `
+  SELECT e.editorial_id, e.nombre, e.nacionalidad, e.anio_fundacion, e.sitio_web, e.correo,
+         COUNT(j.juego_id) AS cant_juegos
+    FROM editoriales e
+    LEFT JOIN juegos j ON j.editorial_id = e.editorial_id`;
 
 function aEditorial(row) {
   return {
@@ -15,7 +20,27 @@ function aEditorial(row) {
     anioFundacion: row.anio_fundacion,
     sitioWeb: row.sitio_web,
     correo: row.correo,
+    cantJuegos: Number(row.cant_juegos),
   };
+}
+
+async function buscarEditorial(id) {
+  const resultado = await db.query(
+    `${SELECT_EDITORIALES} WHERE e.editorial_id = $1 GROUP BY e.editorial_id`,
+    [id],
+  );
+  return resultado.rows[0] ? aEditorial(resultado.rows[0]) : null;
+}
+
+// El UNIQUE de la base distingue mayúsculas ("Devir" y "devir" serían distintas),
+// así que se compara acá sin distinguirlas. exceptoId deja afuera a la que se edita.
+async function nombreEnUso(nombre, exceptoId = null) {
+  const resultado = await db.query(
+    `SELECT 1 FROM editoriales
+      WHERE LOWER(nombre) = LOWER($1) AND editorial_id IS DISTINCT FROM $2::int`,
+    [nombre, exceptoId],
+  );
+  return resultado.rowCount > 0;
 }
 
 function leerEditorial(body) {
@@ -67,42 +92,62 @@ function leerEditorial(body) {
     }
   }
 
+  // En el orden de las columnas del INSERT y el UPDATE: valores[0] es el nombre.
   return {
     valores: [nombre, nacionalidad.valor, anioFundacion, sitioWeb.valor, correo.valor],
   };
 }
 
-// Nombre repetido (violación de UNIQUE) → 409; cualquier otro error sigue de largo.
-function nombreRepetido(err, res) {
-  if (err.code !== "23505") throw err;
-  res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
-}
+const NOMBRE_REPETIDO = "Ya existe una editorial con ese nombre.";
 
-// READ (público). También lo usa el desplegable del formulario de juegos.
+// READ (público): todas las editoriales. También lo usa el desplegable del formulario de juegos.
 editorialesRouter.get("/", async (req, res) => {
-  const resultado = await db.query(`SELECT ${COLUMNAS} FROM editoriales ORDER BY nombre`);
+  const resultado = await db.query(`${SELECT_EDITORIALES} GROUP BY e.editorial_id ORDER BY e.nombre`);
   res.json(resultado.rows.map(aEditorial));
 });
 
+// READ (público): una editorial
+editorialesRouter.get("/:id", async (req, res) => {
+  const id = leerId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Id de editorial inválido." });
+    return;
+  }
+  const editorial = await buscarEditorial(id);
+  if (!editorial) {
+    res.status(404).json({ error: "Editorial no encontrada." });
+    return;
+  }
+  res.json(editorial);
+});
+
+// CREATE
 editorialesRouter.post("/", exigirSesion, async (req, res) => {
   const { error, valores } = leerEditorial(req.body);
   if (error) {
     res.status(400).json({ error });
     return;
   }
+  if (await nombreEnUso(valores[0])) {
+    res.status(409).json({ error: NOMBRE_REPETIDO });
+    return;
+  }
   try {
     const resultado = await db.query(
       `INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING ${COLUMNAS}`,
+       RETURNING editorial_id`,
       valores,
     );
-    res.status(201).json(aEditorial(resultado.rows[0]));
+    res.status(201).json(await buscarEditorial(resultado.rows[0].editorial_id));
   } catch (err) {
-    nombreRepetido(err, res);
+    // Dos altas simultáneas con el mismo nombre: la segunda choca con el UNIQUE.
+    if (err.code !== "23505") throw err;
+    res.status(409).json({ error: NOMBRE_REPETIDO });
   }
 });
 
+// UPDATE
 editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
   const id = leerId(req.params.id);
   if (id === null) {
@@ -114,20 +159,46 @@ editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
     res.status(400).json({ error });
     return;
   }
+  if (await nombreEnUso(valores[0], id)) {
+    res.status(409).json({ error: NOMBRE_REPETIDO });
+    return;
+  }
   try {
     const resultado = await db.query(
       `UPDATE editoriales
           SET nombre = $1, nacionalidad = $2, anio_fundacion = $3, sitio_web = $4, correo = $5
-        WHERE editorial_id = $6
-        RETURNING ${COLUMNAS}`,
+        WHERE editorial_id = $6`,
       [...valores, id],
     );
     if (resultado.rowCount === 0) {
       res.status(404).json({ error: "Editorial no encontrada." });
       return;
     }
-    res.json(aEditorial(resultado.rows[0]));
+    res.json(await buscarEditorial(id));
   } catch (err) {
-    nombreRepetido(err, res);
+    if (err.code !== "23505") throw err;
+    res.status(409).json({ error: NOMBRE_REPETIDO });
+  }
+});
+
+// DELETE: solo si ningún juego la usa (la clave foránea de juegos lo impide).
+editorialesRouter.delete("/:id", exigirSesion, async (req, res) => {
+  const id = leerId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Id de editorial inválido." });
+    return;
+  }
+  try {
+    const resultado = await db.query("DELETE FROM editoriales WHERE editorial_id = $1", [id]);
+    if (resultado.rowCount === 0) {
+      res.status(404).json({ error: "Editorial no encontrada." });
+      return;
+    }
+    res.status(204).end();
+  } catch (err) {
+    if (err.code !== "23503") throw err;
+    res.status(409).json({
+      error: "No se puede eliminar: hay juegos de esta editorial. Reasignalos o eliminalos primero.",
+    });
   }
 });

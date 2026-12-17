@@ -16,6 +16,8 @@
 }
 
 .editorial-actions {
+  display: flex;
+  gap: 4px;
   margin-top: auto;
   padding-top: 18px;
 }
@@ -68,6 +70,13 @@
 
 .editorial-dialog .form-actions {
   margin-top: 20px;
+}
+
+/* El bloque del título ocupa el espacio libre: un mensaje largo hace salto de línea
+   adentro en vez de mandar el buscador y el botón a otra fila. */
+.page-header > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 .page-subtitle.is-error {
