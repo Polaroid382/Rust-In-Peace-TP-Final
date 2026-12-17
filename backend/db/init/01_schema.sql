@@ -34,7 +34,8 @@ CREATE TABLE calficaciones_juegos (
     PRIMARY KEY (juego_id, user_id),
     calificacion INTEGER NOT NULL,
     reseña TEXT,
-    fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+    -- Fecha y hora de la reseña (con zona horaria, para poder mostrar la hora)
+    fecha TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     horas_jugadas INTEGER
 );
 
