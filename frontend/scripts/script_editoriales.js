@@ -9,6 +9,7 @@ const state = {
   loading: true,
   loadError: false,
   logueado: false,
+  editingId: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +62,11 @@ function renderEditorial(editorial) {
   const correoHtml = editorial.correo
     ? `<a href="mailto:${esc(editorial.correo)}">${esc(editorial.correo)}</a>`
     : "—";
+  const acciones = state.logueado
+    ? `<div class="editorial-actions">
+         <button type="button" class="game-link" data-edit="${esc(editorial.id)}" aria-label="Editar ${esc(editorial.nombre)}">Editar</button>
+       </div>`
+    : "";
 
   return `
     <article class="editorial-card">
@@ -76,6 +82,7 @@ function renderEditorial(editorial) {
         <dt>Correo</dt>
         <dd>${correoHtml}</dd>
       </dl>
+      ${acciones}
     </article>`;
 }
 
@@ -142,18 +149,47 @@ function mostrarError(message) {
   els.formError.hidden = !message;
 }
 
+function abrirFormulario(editorial = null) {
+  state.editingId = editorial ? String(editorial.id) : null;
+  els.form.reset();
+  mostrarError("");
+  els.dialog.querySelector("#dialog-title").textContent = editorial
+    ? "Editar editorial"
+    : "Agregar editorial";
+  els.saveBtn.textContent = editorial ? "Guardar cambios" : "Guardar";
+
+  if (editorial) {
+    const campos = els.form.elements;
+    campos.nombre.value = editorial.nombre;
+    campos.nacionalidad.value = editorial.nacionalidad ?? "";
+    campos.anio_fundacion.value = editorial.anioFundacion ?? "";
+    campos.sitio_web.value = editorial.sitioWeb ?? "";
+    campos.correo.value = editorial.correo ?? "";
+  }
+
+  els.dialog.showModal();
+}
+
 els.search.addEventListener("input", () => {
   state.query = els.search.value;
   render();
 });
 
 els.addBtn.addEventListener("click", () => {
-  els.form.reset();
-  mostrarError("");
-  els.dialog.showModal();
+  abrirFormulario();
 });
 
 els.cancelBtn.addEventListener("click", () => els.dialog.close());
+
+els.grid.addEventListener("click", (event) => {
+  const editButton = event.target.closest("[data-edit]");
+  if (!editButton || !state.logueado) return;
+
+  const editorial = state.editoriales.find(
+    (item) => String(item.id) === editButton.dataset.edit,
+  );
+  if (editorial) abrirFormulario(editorial);
+});
 
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -164,33 +200,52 @@ els.form.addEventListener("submit", async (event) => {
   els.saveBtn.disabled = true;
   try {
     const body = Object.fromEntries(new FormData(els.form).entries());
-    const response = await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      ...FETCH_OPTS,
-    });
+    const editing = state.editingId !== null;
+    const response = await fetch(
+      editing ? `${API}/${encodeURIComponent(state.editingId)}` : API,
+      {
+        method: editing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        ...FETCH_OPTS,
+      },
+    );
 
     const data = await response.json();
     if (!response.ok) {
       if (response.status === 401) {
         state.logueado = false;
         els.addBtn.hidden = true;
+        render();
       }
-      mostrarError(data.error || "No se pudo agregar la editorial.");
+      mostrarError(data.error || `No se pudo ${editing ? "editar" : "agregar"} la editorial.`);
       return;
     }
 
-    state.editoriales.push(data);
+    if (editing) {
+      const index = state.editoriales.findIndex(
+        (editorial) => String(editorial.id) === state.editingId,
+      );
+      if (index !== -1) state.editoriales[index] = data;
+    } else {
+      state.editoriales.push(data);
+    }
     state.editoriales.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     state.query = "";
     els.search.value = "";
     els.dialog.close();
     els.form.reset();
+    state.editingId = null;
     render();
-    setStatus("Editorial agregada correctamente.", "success");
+    setStatus(
+      `Editorial ${editing ? "actualizada" : "agregada"} correctamente.`,
+      "success",
+    );
   } catch (error) {
-    console.error("No se pudo agregar la editorial:", error);
+    console.error(
+      `No se pudo ${state.editingId ? "editar" : "agregar"} la editorial:`,
+      error,
+    );
     mostrarError("No se pudo conectar con el servidor.");
   } finally {
     els.saveBtn.disabled = false;

@@ -137,6 +137,53 @@ router.post(
   }),
 );
 
+router.put(
+  "/:id",
+  exigirSesion,
+  manejar(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      res.status(400).json({ error: "Id de editorial inválido." });
+      return;
+    }
+
+    const { error, valores } = leerEditorial(req.body);
+    if (error) {
+      res.status(400).json({ error });
+      return;
+    }
+
+    try {
+      const resultado = await db.query(
+        `UPDATE editoriales
+            SET nombre = $1, nacionalidad = $2, anio_fundacion = $3,
+                sitio_web = $4, correo = $5
+          WHERE editorial_id = $6
+          RETURNING editorial_id, nombre, nacionalidad, anio_fundacion, sitio_web, correo`,
+        [
+          valores.nombre,
+          valores.nacionalidad,
+          valores.anioFundacion,
+          valores.sitioWeb,
+          valores.correo,
+          id,
+        ],
+      );
+      if (resultado.rowCount === 0) {
+        res.status(404).json({ error: "Editorial no encontrada." });
+        return;
+      }
+      res.json(aEditorial(resultado.rows[0]));
+    } catch (err) {
+      if (err.code === "23505") {
+        res.status(409).json({ error: "Ya existe una editorial con ese nombre." });
+        return;
+      }
+      throw err;
+    }
+  }),
+);
+
 router.use((err, req, res, next) => {
   console.error("Error en la API de editoriales:", err);
   res.status(500).json({ error: "No se pudieron procesar las editoriales." });
