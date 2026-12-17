@@ -32,7 +32,7 @@ Trabajo final integrador de Introducción al Desarrollo de Software (cátedra Ca
 | Esquema de base de datos y datos de ejemplo | Listo |
 | Catálogo de juegos (landing) | En progreso: hoy muestra una tarjeta de ejemplo |
 | Editoriales: listado, búsqueda, alta, edición y baja | Listo |
-| Amigos: búsqueda de usuarios y solicitudes de amistad | Listo |
+| Amigos: búsqueda de usuarios, solicitudes de amistad y bloqueos | Listo |
 | Colecciones, partidas y reseñas | Pendiente: las páginas existen pero están vacías |
 
 ## Tecnologías
@@ -140,7 +140,7 @@ Importante:
 │   │   ├── auth.js               # Login, perfil, logout, registro, recuperación y rate limit
 │   │   ├── juegos.js             # CRUD de juegos (/api/juegos)
 │   │   ├── editoriales.js        # CRUD de editoriales (/api/editoriales)
-│   │   └── amigos.js             # Búsqueda de usuarios y solicitudes de amistad (/api/amigos)
+│   │   └── amigos.js             # Búsqueda de usuarios, solicitudes, amigos y bloqueos (/api/amigos)
 │   ├── middleware/
 │   │   ├── sesion.js             # validarCookie y exigirSesion (protege rutas)
 │   │   └── portadas.js           # Subida de imágenes con multer y manejo de uploads/
@@ -175,7 +175,7 @@ Importante:
 | `/inicio` | `login/login.html` | Iniciar sesión |
 | `/registros` | `login/register.html` | Crear una cuenta |
 | `/recuperar` | `login/recuperar.html` | Recuperar la cuenta y cambiar la contraseña |
-| `/amigos` | `landing/amigos.html` | Amigos: buscar usuarios, mandar, aceptar, rechazar y cancelar solicitudes (requiere sesión) |
+| `/amigos` | `landing/amigos.html` | Amigos: buscar usuarios, mandar, aceptar, rechazar y cancelar solicitudes, eliminar amigos y bloquear o desbloquear usuarios (requiere sesión) |
 | `/colecciones` | `landing/colecciones.html` | Colecciones (pendiente) |
 | `/partidas` | `landing/partidas.html` | Partidas (pendiente) |
 | `/editoriales` | `landing/editoriales.html` | Editoriales: listado, búsqueda y, con sesión, alta, edición y baja |
@@ -216,14 +216,19 @@ Amigos (todas requieren sesión; "yo" es siempre el usuario de la cookie):
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `GET` | `/api/amigos` | Devuelve `{ amigos, recibidas, enviadas }`, cada usuario con `id`, `nombre` y `fecha` |
-| `GET` | `/api/amigos/usuarios?q=texto` | Busca usuarios por nombre (2 a 50 caracteres, sin distinguir mayúsculas, hasta 20 resultados), cada uno con su `relacion`: `ninguna`, `amigos`, `enviada` o `recibida` |
-| `POST` | `/api/amigos/solicitudes` | Manda una solicitud a `{ receptorId }` (`409` si ya son amigos o ya hay una pendiente en cualquier dirección) |
+| `GET` | `/api/amigos` | Devuelve `{ amigos, recibidas, enviadas, bloqueados }`, cada usuario con `id`, `nombre` y `fecha` |
+| `GET` | `/api/amigos/usuarios?q=texto` | Busca usuarios por nombre (2 a 50 caracteres, sin distinguir mayúsculas, hasta 20 resultados), cada uno con su `relacion`: `ninguna`, `amigos`, `enviada`, `recibida` o `bloqueado` (si lo bloqueaste vos). No aparecen los usuarios que te bloquearon |
+| `POST` | `/api/amigos/solicitudes` | Manda una solicitud a `{ receptorId }` (`409` si ya son amigos, ya hay una pendiente en cualquier dirección o hay un bloqueo) |
 | `POST` | `/api/amigos/solicitudes/:id/aceptar` | Acepta la solicitud que te mandó el usuario `:id` |
 | `POST` | `/api/amigos/solicitudes/:id/rechazar` | Rechaza la solicitud que te mandó el usuario `:id` |
 | `DELETE` | `/api/amigos/solicitudes/:id` | Cancela la solicitud que le mandaste al usuario `:id` |
+| `DELETE` | `/api/amigos/:id` | Elimina al usuario `:id` de tus amigos |
+| `POST` | `/api/amigos/bloqueos` | Bloquea a `{ usuarioId }`: borra la amistad o solicitud que hubiera. Bloquear dos veces no da error |
+| `DELETE` | `/api/amigos/bloqueos/:id` | Desbloquea al usuario `:id` (quedan sin relación) |
 
-Rechazar o cancelar borra la fila de `amigos` (el esquema no tiene estado "rechazada"), así que después se puede volver a mandar la solicitud.
+Rechazar o cancelar borra la fila de `amigos` (el esquema no tiene estado "rechazada"), así que después se puede volver a mandar la solicitud. Lo mismo pasa al eliminar un amigo.
+
+Un bloqueo es una fila `bloqueada` donde el solicitante es quien bloquea. Como hay una sola fila por par, el bloqueado no puede bloquear de vuelta ni mandar solicitudes, y tampoco ve a quien lo bloqueó en la búsqueda ni en sus listas. El mensaje de error es genérico, para no revelarle que está bloqueado.
 
 Validaciones de entrada:
 
