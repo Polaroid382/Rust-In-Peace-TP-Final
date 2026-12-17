@@ -1,28 +1,254 @@
-# Rust-In-Peace-TP-Final 
+# Rust-In-Peace-TP-Final
 
-Ludoteca Online para tp final intro soft Camejo
+Ludoteca online: aplicación web para llevar el registro de juegos de mesa, colecciones, partidas, reseñas y amigos.
 
-### Requisitos
+Trabajo final integrador de Introducción al Desarrollo de Software (cátedra Camejo), 2º cuatrimestre 2026.
 
-- Docker
-- npm
-- bcrypt
-- Express
-- nginx
-- PostgreSQL
+## Índice
 
+- [Estado del proyecto](#estado-del-proyecto)
+- [Tecnologías](#tecnologías)
+- [Requisitos](#requisitos)
+- [Instalación y uso](#instalación-y-uso)
+- [Variables de entorno](#variables-de-entorno)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Páginas del frontend](#páginas-del-frontend)
+- [API del backend](#api-del-backend)
+- [Autenticación y recuperación de cuenta](#autenticación-y-recuperación-de-cuenta)
+- [Base de datos](#base-de-datos)
+- [Notas de desarrollo](#notas-de-desarrollo)
+- [Problemas frecuentes](#problemas-frecuentes)
+- [Integrantes](#integrantes)
 
-### Instrucciones de uso
+## Estado del proyecto
 
-- Clonar el repositorio:
-    - Bash:
-      - git clone "https://github.com/Polaroid382/Rust-In-Peace-TP-Final"
-      - cd Rust-In-Peace-TP-Final
+| Funcionalidad | Estado |
+| --- | --- |
+| Registro de usuarios con código de recuperación | Listo |
+| Inicio de sesión con cookie de sesión y "Recordarme" | Listo |
+| Cierre de sesión | Listo |
+| Recuperación de cuenta y cambio de contraseña | Listo |
+| Límite de intentos (rate limit) en login, registro y recuperación | Listo |
+| Esquema de base de datos y datos de ejemplo | Listo |
+| Catálogo de juegos (landing) | En progreso: hoy muestra una tarjeta de ejemplo |
+| Amigos, colecciones, partidas, editoriales y reseñas | Pendiente: las páginas existen pero están vacías |
 
-- Crear el archivo '.env' en el root del proyecto con las variables que se indican en el archivo '.env.ejemplo'.
+## Tecnologías
 
-- Correr el docker compose
-  - Bash:
-    - docker-compose up -d --build
+- **Frontend:** HTML, CSS y JavaScript sin frameworks (módulos ES), servido por nginx.
+- **Backend:** Node.js 22 con Express 5, `pg`, `bcrypt`, `cookie-parser`, `cors` y `express-rate-limit`.
+- **Base de datos:** PostgreSQL 18.
+- **Infraestructura:** Docker Compose (tres servicios: `db`, `backend` y `frontend`).
 
-- Acceder a la pagina por medio de la url: http://localhost:(el puerto que hayan seteado en .env)
+## Requisitos
+
+Para correr el proyecto alcanza con tener instalado:
+
+- [Docker](https://docs.docker.com/get-docker/) con Docker Compose.
+- Git.
+
+Node.js y npm solo hacen falta si querés correr el backend fuera de Docker. Las dependencias (`express`, `bcrypt`, `pg`, etc.) se instalan solas al construir la imagen.
+
+## Instalación y uso
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone "https://github.com/Polaroid382/Rust-In-Peace-TP-Final"
+   cd Rust-In-Peace-TP-Final
+   ```
+
+2. Crear el archivo `.env` en la raíz del proyecto a partir de `.env.ejemplo` (ver [Variables de entorno](#variables-de-entorno)). El archivo `.env` está en el `.gitignore`, así que no se sube al repositorio.
+
+3. Levantar los servicios:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   La primera vez se crean las tablas y se cargan los datos de ejemplo automáticamente.
+
+4. Abrir en el navegador `http://localhost:8080` (o el puerto que hayas puesto en `FRONT_PORT`).
+
+Puertos que usa el proyecto:
+
+| Servicio | Puerto por defecto |
+| --- | --- |
+| Frontend (nginx) | `8080` (`FRONT_PORT`) |
+| Backend (Express) | `3000` |
+| PostgreSQL | `5432` (`DB_PORT`) |
+
+Comandos útiles:
+
+```bash
+docker compose logs -f backend      # ver los logs del backend
+docker compose restart backend      # reiniciar el backend (también reinicia los contadores de rate limit)
+docker compose down                 # apagar los servicios, conservando la base de datos
+docker compose down -v              # apagar y borrar la base de datos (se vuelve a cargar el seed)
+```
+
+## Variables de entorno
+
+Copiá `.env.ejemplo` a `.env` y completá los valores. Ejemplo:
+
+```env
+DB_NAME=ludoteca
+DB_USER=usuario
+DB_PASS=una_contraseña_segura
+DB_PORT=5432
+DB_HOST=localhost
+DB_SSL=false
+FRONT_PORT=8080
+TZ=America/Argentina/Buenos_Aires
+```
+
+| Variable | Descripción | Valor por defecto |
+| --- | --- | --- |
+| `DB_NAME` | Nombre de la base de datos | (obligatoria) |
+| `DB_USER` | Usuario de PostgreSQL | (obligatoria) |
+| `DB_PASS` | Contraseña de PostgreSQL | (obligatoria) |
+| `DB_PORT` | Puerto de PostgreSQL expuesto en tu máquina | `5432` |
+| `DB_HOST` | Host de la base (dentro de Docker el backend usa `db`) | `localhost` |
+| `DB_SSL` | Usar SSL en la conexión a la base (`true` o `false`) | `false` |
+| `FRONT_PORT` | Puerto del frontend; el backend lo usa para permitir ese origen en CORS | `8080` |
+| `TZ` | Zona horaria de la base de datos | `America/Argentina/Buenos_Aires` |
+
+Importante:
+
+- En `.env.ejemplo` aparecen aclaraciones como "(por defecto)" al lado de algunos valores. En tu `.env` dejá solo el valor, sin espacios alrededor del `=` ni comentarios.
+- Si cambiás `FRONT_PORT`, el CORS del backend se ajusta solo, pero hay que reiniciar los servicios.
+- La URL del backend que usa el frontend está en `frontend/scripts/config.js` (`window.BASE_URL`, por defecto `http://localhost:3000`).
+
+## Estructura del repositorio
+
+```
+.
+├── compose.yaml                  # Servicios: db, backend, frontend
+├── .env.ejemplo                  # Plantilla de variables de entorno
+├── backend/
+│   ├── app.js                    # Arranque de Express, CORS y cookies
+│   ├── Dockerfile
+│   ├── api/
+│   │   ├── endpoints.js          # Rutas, validaciones y rate limit
+│   │   └── login.js              # Verificación de usuario y creación de sesiones
+│   ├── security/
+│   │   └── crypto.js             # bcrypt, tokens y códigos de recuperación
+│   └── db/
+│       ├── pool.js               # Conexión a PostgreSQL
+│       └── init/
+│           ├── 01_schema.sql     # Tablas
+│           └── 02_seed.sql       # Datos de ejemplo
+└── frontend/
+    ├── nginx.conf                # Rutas públicas de la aplicación
+    ├── css/                      # landing.css y login.css
+    ├── icons/                    # Íconos SVG
+    ├── landing/                  # Páginas principales (catálogo, amigos, etc.)
+    ├── login/                    # Inicio de sesión, registro y recuperación
+    └── scripts/                  # JavaScript de cada página y funciones compartidas
+```
+
+## Páginas del frontend
+
+| Ruta | Archivo | Descripción |
+| --- | --- | --- |
+| `/` | `landing/landing.html` | Catálogo de juegos |
+| `/inicio` | `login/login.html` | Iniciar sesión |
+| `/registros` | `login/register.html` | Crear una cuenta |
+| `/recuperar` | `login/recuperar.html` | Recuperar la cuenta y cambiar la contraseña |
+| `/amigos` | `landing/amigos.html` | Amigos (pendiente) |
+| `/colecciones` | `landing/colecciones.html` | Colecciones (pendiente) |
+| `/partidas` | `landing/partidas.html` | Partidas (pendiente) |
+| `/editoriales` | `landing/editoriales.html` | Editoriales (pendiente) |
+| `/resenias` | `landing/resenias.html` | Reseñas (pendiente) |
+
+El encabezado de navegación (`landing/header.html`) se carga dinámicamente y muestra el nombre del usuario con el menú "Cerrar sesión" si hay una sesión válida, o los enlaces a "Iniciar Sesión" y "Registrate!" si no.
+
+## API del backend
+
+El backend escucha en `http://localhost:3000`. Las respuestas de error de los endpoints de recuperación son siempre JSON con el campo `mensaje`.
+
+| Método | Ruta | Descripción | Límite de intentos |
+| --- | --- | --- | --- |
+| `POST` | `/` | Iniciar sesión. Recibe `nombre`, `contrasena` y `recordarme`, y devuelve la cookie de sesión | Sí (login) |
+| `GET` | `/perfil` | Devuelve el nombre del usuario si la cookie de sesión es válida | No |
+| `POST` | `/logout` | Cierra la sesión y borra la cookie | No |
+| `POST` | `/registrar` | Crea un usuario. Devuelve el código de recuperación, que se muestra una sola vez | Sí (registro) |
+| `POST` | `/recuperar` | Comprueba que el usuario existe | Sí (recuperación) |
+| `POST` | `/verificar` | Verifica el código de recuperación del usuario | Sí (recuperación) |
+| `POST` | `/cambiar-contrasena` | Cambia la contraseña con `nombre`, `codigo` y `nuevaContrasena`. Devuelve un código de recuperación nuevo | Sí (recuperación) |
+
+Validaciones de entrada:
+
+- Nombre de usuario: entre 3 y 50 caracteres.
+- Contraseña: entre 5 y 72 caracteres (72 es el límite de bcrypt).
+- Código de recuperación: exactamente 67 caracteres.
+
+Límites de intentos por IP (devuelven `429` al superarse):
+
+| Grupo | Rutas | Límite | Qué cuenta |
+| --- | --- | --- | --- |
+| Login | `POST /` | 10 cada 15 minutos | Solo intentos fallidos |
+| Registro | `POST /registrar` | 10 por hora | Todas las solicitudes |
+| Recuperación | `/recuperar`, `/verificar`, `/cambiar-contrasena` | 10 cada 15 minutos (contador compartido) | Solo intentos fallidos |
+
+Los contadores viven en memoria, así que se reinician al reiniciar el backend.
+
+## Autenticación y recuperación de cuenta
+
+**Contraseñas.** Se guardan hasheadas con bcrypt (12 rondas); nunca se almacenan en texto plano.
+
+**Sesiones.** Al iniciar sesión el backend genera un token aleatorio de 32 bytes, lo guarda en la tabla `sesiones` y lo envía en la cookie `tokenSesion` (`httpOnly`, `sameSite=lax`). Sin "Recordarme" la sesión dura 12 horas y la cookie se borra al cerrar el navegador; con "Recordarme" dura 7 días. Las sesiones vencidas se eliminan cuando se detectan.
+
+**Código de recuperación.** Al registrarse, el usuario recibe un código de 67 caracteres (cuatro bloques de 16 caracteres hexadecimales separados por guiones). Se muestra una única vez en un modal que obliga a copiarlo antes de continuar, y en la base solo se guarda su hash.
+
+**Flujo para recuperar la cuenta** (`/recuperar`):
+
+1. El usuario ingresa su nombre de usuario.
+2. Ingresa su código de recuperación, que el backend verifica contra el hash.
+3. Elige una nueva contraseña (con confirmación).
+4. El backend actualiza la contraseña, **cierra todas las sesiones** del usuario y **genera un código de recuperación nuevo**, porque el anterior queda invalidado.
+5. El usuario copia el código nuevo en un modal y recién entonces puede continuar al inicio de sesión.
+
+## Base de datos
+
+El esquema está en `backend/db/init/01_schema.sql` y los datos de ejemplo en `backend/db/init/02_seed.sql`. PostgreSQL ejecuta estos archivos solo la primera vez, cuando el volumen está vacío. Para volver a cargarlos hay que borrar el volumen con `docker compose down -v`.
+
+| Tabla | Contenido |
+| --- | --- |
+| `users` | Usuarios, hash de contraseña y hash del código de recuperación |
+| `sesiones` | Tokens de sesión con fecha de expiración |
+| `editoriales` | Editoriales de juegos |
+| `juegos` | Catálogo de juegos (jugadores, editorial, diseñador, etc.) |
+| `calficaciones_juegos` | Calificación, reseña y horas jugadas por usuario y juego |
+| `colecciones` | Juegos de cada usuario: favoritos, deseados o tenidos |
+| `partidas` | Partidas jugadas, con fecha y duración |
+| `jugadores_partidas` | Jugadores de cada partida (usuarios registrados o invitados), puntaje y facción |
+| `amigos` | Solicitudes de amistad (`pendiente`, `aceptada` o `bloqueada`) |
+
+Algunas restricciones relevantes:
+
+- Un jugador de una partida es un usuario registrado **o** un invitado por nombre, nunca ambos ni ninguno.
+- Nadie puede enviarse una solicitud de amistad a sí mismo, y un índice único evita solicitudes duplicadas entre el mismo par de usuarios, sin importar quién la envió.
+
+El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, partidas, colecciones y relaciones de amistad. Las contraseñas de esos usuarios están hasheadas; para probar el flujo de recuperación conviene registrar un usuario nuevo y guardar el código que se muestra.
+
+## Notas de desarrollo
+
+- **Frontend:** `./frontend` se monta en el contenedor de nginx como volumen, así que los cambios se ven al recargar la página. Si modificás `nginx.conf`, recreá el contenedor con `docker compose up -d --force-recreate frontend`.
+- **Backend:** el código se copia dentro de la imagen, así que después de cambiar archivos del backend hay que reconstruir con `docker compose up -d --build`.
+- **Caché del navegador:** nginx envía `Cache-Control: no-cache` para que el navegador revalide los archivos en cada carga. Aun así, si algo se comporta como una versión vieja, recargá con la caché desactivada (en las herramientas de desarrollo, pestaña Network, "Disable cache").
+- **Dependencias del backend:** si agregás una, actualizá también `package-lock.json`, porque la imagen usa `npm ci`.
+
+## Problemas frecuentes
+
+- **El formulario se envía con los datos en la URL (`?usuario=...&contrasena=...`):** el script de la página no se cargó, casi siempre por caché o por un error de JavaScript. Abrí la consola del navegador (F12) para ver el error.
+- **El frontend no puede hablar con el backend (error de CORS):** `FRONT_PORT` del `.env` debe coincidir con el puerto por el que abrís la página, y los servicios tienen que haberse reiniciado después de cambiarlo.
+- **Error 429 ("Demasiados intentos"):** se alcanzó el límite de intentos. Esperá unos minutos o reiniciá el backend con `docker compose restart backend`.
+- **Los cambios del esquema o del seed no se aplican:** los scripts de `db/init` solo corren con la base vacía. Usá `docker compose down -v` y volvé a levantar.
+- **El puerto ya está en uso:** cambiá `FRONT_PORT` o `DB_PORT` en el `.env`.
+
+## Integrantes
+
+-**Jerónimo Santiago Herrera Legajo: 116.639**
+-**Leonel Sebastian Fredes Legajo: 116.571**
+-**Luis Bernardo Herrera Legajo: 114.821**
