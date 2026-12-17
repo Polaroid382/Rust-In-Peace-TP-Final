@@ -1,21 +1,110 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#171522" />
-        <title>Principal | Ludoteca</title>
-        <link rel="stylesheet" href="../css/landing.css">
-    </head>
-    <body>
-      <header id="site-header"></header>
-        <main>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <title>Editoriales | Ludoteca</title>
+    <link rel="stylesheet" href="../css/landing.css" />
+    <link rel="stylesheet" href="../css/catalog.css" />
+    <link rel="stylesheet" href="../css/catalog-form.css" />
+    <link rel="stylesheet" href="../css/editoriales.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+    <main class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Editoriales</h1>
+          <p class="page-subtitle" id="editoriales-status" role="status" aria-live="polite">
+            Cargando editoriales...
+          </p>
+        </div>
+        <div class="page-tools">
+          <label class="catalog-search">
+            <span class="sr-only">Buscar editoriales</span>
+            <input
+              id="search-input"
+              type="search"
+              aria-label="Buscar editoriales"
+              placeholder="Buscar por nombre o país"
+            />
+          </label>
+          <button type="button" class="btn-accent" id="add-editorial-btn" hidden>
+            + Agregar editorial
+          </button>
+        </div>
+      </div>
 
-        </main>
-        <footer>
+      <section
+        class="editorial-grid"
+        id="editorial-grid"
+        aria-label="Editoriales disponibles"
+        aria-live="polite"
+      ></section>
 
-        </footer>
-    <script  src="../scripts/config.js"></script>
+      <section class="catalog-empty" id="empty" hidden>
+        <h2 id="empty-title">No encontramos editoriales</h2>
+        <p id="empty-description">Probá con otro nombre o país.</p>
+      </section>
+    </main>
+    <footer class="footer">Rust-in-Peace · tu ludoteca online</footer>
+
+    <dialog
+      id="editorial-dialog"
+      class="game-dialog editorial-dialog"
+      aria-labelledby="dialog-title"
+    >
+      <form id="editorial-form">
+        <h2 id="dialog-title">Agregar editorial</h2>
+
+        <label class="field">
+          <span>Nombre</span>
+          <input
+            name="nombre"
+            type="text"
+            maxlength="50"
+            autocomplete="organization"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Nacionalidad</span>
+          <input name="nacionalidad" type="text" maxlength="45" />
+        </label>
+
+        <label class="field">
+          <span>Año de fundación</span>
+          <input name="anio_fundacion" type="number" min="1000" max="2100" step="1" />
+        </label>
+
+        <label class="field">
+          <span>Sitio web</span>
+          <input
+            name="sitio_web"
+            type="url"
+            maxlength="255"
+            placeholder="https://ejemplo.com"
+          />
+        </label>
+
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input name="correo" type="email" maxlength="60" autocomplete="email" />
+        </label>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancel-btn">Cancelar</button>
+          <button type="submit" class="btn-accent" id="save-btn">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="../scripts/config.js"></script>
     <script type="module" src="../scripts/script_landing.js"></script>
+    <script type="module" src="../scripts/script_editoriales.js"></script>
   </body>
 </html>
