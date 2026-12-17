@@ -22,6 +22,23 @@ app.use("/api/editoriales", editorialesRouter);
 app.use("/uploads", express.static(UPLOADS_DIR)); // sirve las portadas
 app.use("/", authRouter); // login, perfil, logout, registro y recuperación
 
+// Ninguna ruta coincidió.
+app.use((req, res) => {
+  res.status(404).json({ error: "Ruta no encontrada." });
+});
+
+// Manejador de errores global. Express 5 manda acá los errores de los handlers async.
+// Nunca devuelve el mensaje interno al cliente: solo lo deja en los logs.
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    res.status(400).json({ error: "El cuerpo de la solicitud no es JSON válido." });
+    return;
+  }
+  console.error(`Error en ${req.method} ${req.originalUrl}:`, err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ error: "Error interno del servidor." });
+});
+
 app.listen(PUERTO, () => {
   console.log(`Backend levantado en http://localhost:${PUERTO}`);
 });

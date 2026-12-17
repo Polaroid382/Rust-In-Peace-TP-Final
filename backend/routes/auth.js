@@ -114,14 +114,9 @@ authRouter.get("/perfil", async (req, res) => {
 
 authRouter.post("/logout", async (req, res) => {
   const token = req.cookies?.tokenSesion;
-  try {
-    if (token) await cerrarSesion(token);
-    res.clearCookie("tokenSesion", OPCIONES_COOKIE);
-    res.status(200).json({ mensaje: "Sesión cerrada correctamente" });
-  } catch (err) {
-    console.error("Error al cerrar sesión:", err);
-    res.status(500).json({ error: "Error interno al cerrar sesión" });
-  }
+  if (token) await cerrarSesion(token); // si falla, lo atrapa el manejador global
+  res.clearCookie("tokenSesion", OPCIONES_COOKIE);
+  res.status(200).json({ mensaje: "Sesión cerrada correctamente" });
 });
 
 // Registro de nuevos usuarios

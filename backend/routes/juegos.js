@@ -4,8 +4,8 @@ import { exigirSesion } from "../middleware/sesion.js";
 import { subirPortada, borrarPortada, esErrorDeSubida } from "../middleware/portadas.js";
 import { enteroOpcional } from "../utils/validaciones.js";
 
-// Express 5 manda solo los errores de los handlers async al manejador de errores del
-// final, así que no hace falta envolverlos.
+// Express 5 manda solo los errores de los handlers async al manejador de errores,
+// así que no hace falta envolverlos en try/catch salvo para casos puntuales.
 export const juegosRouter = express.Router();
 
 // Trae cada juego con el nombre de su editorial y el promedio de sus calificaciones.
@@ -200,7 +200,8 @@ juegosRouter.delete("/:id", exigirSesion, async (req, res) => {
   }
 });
 
-// Errores de este router. Si algo falla después de subir la imagen, no dejamos el archivo huérfano.
+// Errores de este router: si algo falla después de subir la imagen, no dejamos el archivo
+// huérfano. Los errores de subida son 400; el resto sigue al manejador global de app.js.
 juegosRouter.use(async (err, req, res, next) => {
   await borrarPortada(req.file?.filename).catch(() => {});
   const mensaje = esErrorDeSubida(err);
@@ -208,6 +209,5 @@ juegosRouter.use(async (err, req, res, next) => {
     res.status(400).json({ error: mensaje });
     return;
   }
-  console.error(err);
-  res.status(500).json({ error: "Error interno del servidor." });
+  next(err);
 });
