@@ -16,6 +16,8 @@
 }
 
 .editorial-actions {
+  display: flex;
+  gap: 4px;
   margin-top: auto;
   padding-top: 18px;
 }
