@@ -303,7 +303,7 @@ router.post("/cambiar-contrasena", limiteRecuperacion, async (req, res) => {
 
     res.status(200).json({ mensaje: "Contraseña actualizada correctamente.", codigo: nuevoCodigo });
   } catch (err) {
-    await client.query("ROLLBACK").catch(() => {});
+    await client?.query("ROLLBACK").catch(() => {});
     if (err.cause === "INVALID_CODE") {
       res.status(401).json({ mensaje: err.message });
       return;
