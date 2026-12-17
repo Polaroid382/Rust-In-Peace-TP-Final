@@ -32,6 +32,17 @@ async function buscarEditorial(id) {
   return resultado.rows[0] ? aEditorial(resultado.rows[0]) : null;
 }
 
+// El UNIQUE de la base distingue mayúsculas ("Devir" y "devir" serían distintas),
+// así que se compara acá sin distinguirlas. exceptoId deja afuera a la que se edita.
+async function nombreEnUso(nombre, exceptoId = null) {
+  const resultado = await db.query(
+    `SELECT 1 FROM editoriales
+      WHERE LOWER(nombre) = LOWER($1) AND editorial_id IS DISTINCT FROM $2::int`,
+    [nombre, exceptoId],
+  );
+  return resultado.rowCount > 0;
+}
+
 function leerEditorial(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Los datos de la editorial no son válidos." };
@@ -117,6 +128,10 @@ editorialesRouter.post("/", exigirSesion, async (req, res) => {
     res.status(400).json({ error });
     return;
   }
+  if (await nombreEnUso(valores[0])) {
+    res.status(409).json({ error: NOMBRE_REPETIDO });
+    return;
+  }
   try {
     const resultado = await db.query(
       `INSERT INTO editoriales (nombre, nacionalidad, anio_fundacion, sitio_web, correo)
@@ -126,6 +141,7 @@ editorialesRouter.post("/", exigirSesion, async (req, res) => {
     );
     res.status(201).json(await buscarEditorial(resultado.rows[0].editorial_id));
   } catch (err) {
+    // Dos altas simultáneas con el mismo nombre: la segunda choca con el UNIQUE.
     if (err.code !== "23505") throw err;
     res.status(409).json({ error: NOMBRE_REPETIDO });
   }
@@ -141,6 +157,10 @@ editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
   const { error, valores } = leerEditorial(req.body);
   if (error) {
     res.status(400).json({ error });
+    return;
+  }
+  if (await nombreEnUso(valores[0], id)) {
+    res.status(409).json({ error: NOMBRE_REPETIDO });
     return;
   }
   try {
