@@ -1,5 +1,14 @@
 // Ayudas de validación compartidas por las rutas.
 
+// Máximo de una columna INTEGER de PostgreSQL: más grande que esto la base tira error.
+export const ENTERO_MAX = 2_147_483_647;
+
+// Id positivo de la URL (/:id). Devuelve null si no es válido.
+export function leerId(valor) {
+  const id = Number(valor);
+  return Number.isInteger(id) && id >= 1 && id <= ENTERO_MAX ? id : null;
+}
+
 // Entero opcional de un formulario: null si vino vacío, NaN si no es entero.
 export function enteroOpcional(valor) {
   if (valor === undefined || valor === null || String(valor).trim() === "") return null;
