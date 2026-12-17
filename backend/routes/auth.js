@@ -73,9 +73,9 @@ authRouter.post("/", limiteLogin, async (req, res) => {
     res.status(400).send(error);
     return;
   }
-  const recordarme = Boolean(req.body.recordarme);
+  const recordarme = req.body.recordarme === true;
   try {
-    const usuario = await verificarUsuario(req.body.nombre, req.body.contrasena);
+    const usuario = await verificarUsuario(req.body.nombre.trim(), req.body.contrasena);
     const sesion = await crearSesion(usuario.id, recordarme);
     // Sin "recordarme" la cookie es de sesión: se borra al cerrar el navegador.
     const opcionesCookie = recordarme
@@ -131,7 +131,7 @@ authRouter.post("/registrar", limiteRegistro, async (req, res) => {
     return;
   }
   try {
-    const nuevo = await registrarUsuario(req.body.nombre, req.body.contrasena);
+    const nuevo = await registrarUsuario(req.body.nombre.trim(), req.body.contrasena);
     res.status(201).json({
       mensaje: `Usuario ${nuevo.nombre} registrado correctamente.`,
       codigo: nuevo.codigo,
