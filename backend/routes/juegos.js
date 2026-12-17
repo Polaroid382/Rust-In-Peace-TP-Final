@@ -2,7 +2,7 @@ import express from "express";
 import { db } from "../db/pool.js";
 import { exigirSesion } from "../middleware/sesion.js";
 import { subirPortada, borrarPortada, esErrorDeSubida } from "../middleware/portadas.js";
-import { enteroOpcional } from "../utils/validaciones.js";
+import { leerId, enteroOpcional, ENTERO_MAX } from "../utils/validaciones.js";
 
 // Express 5 manda solo los errores de los handlers async al manejador de errores,
 // así que no hace falta envolverlos en try/catch salvo para casos puntuales.
@@ -53,15 +53,15 @@ function leerJuego(body = {}) {
 
   if (!nombre || nombre.length > 50)
     return { error: "El nombre es obligatorio (máximo 50 caracteres)." };
-  if (!Number.isInteger(editorialId) || editorialId < 1)
+  if (!Number.isInteger(editorialId) || editorialId < 1 || editorialId > ENTERO_MAX)
     return { error: "Elegí una editorial." };
-  if (!Number.isInteger(min) || min < 1)
-    return { error: "El mínimo de jugadores debe ser un entero desde 1." };
-  if (!Number.isInteger(max) || max < min)
-    return { error: "El máximo de jugadores no puede ser menor que el mínimo." };
-  if (Number.isNaN(anio) || (anio !== null && (anio < 1000 || anio > 2100)))
+  if (!Number.isInteger(min) || min < 1 || min > 100)
+    return { error: "El mínimo de jugadores debe ser un entero entre 1 y 100." };
+  if (!Number.isInteger(max) || max < min || max > 100)
+    return { error: "El máximo de jugadores debe estar entre el mínimo y 100." };
+  if (Number.isNaN(anio) || (anio !== null && (anio < 1000 || anio > new Date().getFullYear() + 1)))
     return { error: "El año de lanzamiento no es válido." };
-  if (Number.isNaN(puntos) || (puntos !== null && puntos < 0))
+  if (Number.isNaN(puntos) || (puntos !== null && (puntos < 0 || puntos > ENTERO_MAX)))
     return { error: "Los puntos de victoria deben ser un entero desde 0." };
   if (diseniador.length > 50)
     return { error: "El diseñador admite hasta 50 caracteres." };
@@ -129,9 +129,9 @@ juegosRouter.post("/", exigirSesion, subirPortada, async (req, res) => {
 
 // UPDATE: si llega una portada nueva, reemplaza a la anterior
 juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
-  const id = Number(req.params.id);
+  const id = leerId(req.params.id);
   const { error, valores: v } = leerJuego(req.body);
-  if (!Number.isInteger(id) || error) {
+  if (id === null || error) {
     await borrarPortada(req.file?.filename);
     res.status(400).json({ error: error ?? "Id inválido." });
     return;
@@ -172,8 +172,8 @@ juegosRouter.put("/:id", exigirSesion, subirPortada, async (req, res) => {
 
 // DELETE: borra la fila y su archivo de portada
 juegosRouter.delete("/:id", exigirSesion, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
+  const id = leerId(req.params.id);
+  if (id === null) {
     res.status(400).json({ error: "Id inválido." });
     return;
   }

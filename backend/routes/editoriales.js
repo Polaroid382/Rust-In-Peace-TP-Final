@@ -1,7 +1,7 @@
 import express from "express";
 import { db } from "../db/pool.js";
 import { exigirSesion } from "../middleware/sesion.js";
-import { leerTextoOpcional } from "../utils/validaciones.js";
+import { leerId, leerTextoOpcional } from "../utils/validaciones.js";
 
 export const editorialesRouter = express.Router();
 
@@ -104,8 +104,8 @@ editorialesRouter.post("/", exigirSesion, async (req, res) => {
 });
 
 editorialesRouter.put("/:id", exigirSesion, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) {
+  const id = leerId(req.params.id);
+  if (id === null) {
     res.status(400).json({ error: "Id de editorial inválido." });
     return;
   }
