@@ -1,4 +1,4 @@
-import { activarToggle } from "./funciones_compartidas.js";
+import { activarToggle, activarCopiadoCodigo } from "./funciones_compartidas.js";
 
 const backend = window.BASE_URL;
 
@@ -74,34 +74,12 @@ function mostrarVentanaCodigoRecuperacion(codigo) {
   ventanaCodigoRecuperacion.showModal();
 }
 
-function confirmarCodigoCopiado() {
-  estadoCopiado.textContent = "¡Código copiado!";
-  estadoCopiado.classList.add("is-success");
-  botonContinuar.disabled = false;
-}
-
-document.addEventListener("copy", () => {
-  const seleccion = window.getSelection();
-  const codigo = elementoCodigo.textContent;
-
-  if (
-    ventanaCodigoRecuperacion.open &&
-    codigo &&
-    seleccion?.toString().includes(codigo)
-  ) {
-    confirmarCodigoCopiado();
-  }
-});
-
-botonCopiar.addEventListener("click", async () => {
-  const codigo = elementoCodigo.textContent;
-  try {
-    await navigator.clipboard.writeText(codigo);
-    confirmarCodigoCopiado();
-  } catch {
-    estadoCopiado.textContent = "No se pudo copiar automáticamente; seleccioná el código y copialo manualmente.";
-    estadoCopiado.classList.remove("is-success");
-  }
+activarCopiadoCodigo({
+  elementoCodigo,
+  botonCopiar,
+  estadoCopiado,
+  botonContinuar,
+  estaVisible: () => ventanaCodigoRecuperacion.open,
 });
 
 botonContinuar.addEventListener("click", () => {
