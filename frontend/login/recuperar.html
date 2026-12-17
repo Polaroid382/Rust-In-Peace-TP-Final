@@ -10,7 +10,7 @@
   <body>
     <main class="login-card">
       <div class="row links" id="boton_volver">
-        <a href="/inicio" id = "Volver">←Volver</a>
+        <a href="/inicio" id="Volver">←Volver</a>
       </div>
       <p class="brand">Ludoteca</p>
       <h1>Recuperar cuenta</h1>
@@ -39,72 +39,117 @@
         <p class="status" id="recovery-status" role="status"></p>
       </form>
     </main>
-    <dialog id="ventana-recuperacion" class="ventana-recuperacion" aria-labelledby="titulo-recuperacion">
-        <form class="login" id="recovery-form-modal">
-            <p class="brand">Ludoteca</p>
-              <h2 id="titulo-recuperacion">Recuperar cuenta</h2>
-              <p class="intro">
-                Ingresá el codigo de recuperación de la cuenta: <span id="usuario-recuperar"></span>
-              </p>
-            <div class="field">
-              <input
-                type="text"
-                name="codigoRecuperacion"
-                placeholder="Tu codigo de Recuperacion"
-                aria-label="Codigo"
-                minlength="67"
-                maxlength="67"
-              />
-            </div>
-            <div class="acciones-ventana">
-              <button type="submit" id="boton-verificar" class="btn-primary">
-                Verificar
-              </button>
-            </div>
-            <p class="status" id="status-verificacion" role="status"></p>
-        </form>
-        <form class="login" id="recovery-form-nueva" hidden>
-          <p class="brand">Ludoteca</p>
-          <h2>Nueva contraseña</h2>
-          <p class="intro">Elegí la nueva contraseña para <span id="usuario-nueva"></span></p>
-          <div class="field">
-            <input type="password" name="nuevaContrasena" placeholder="Nueva contraseña"
-                   aria-label="Nueva contraseña" autocomplete="new-password" minlength="5" maxlength="72" required />
-          </div>
-          <div class="field">
-            <input type="password" name="confirmar" placeholder="Repetí la contraseña"
-                   aria-label="Repetir contraseña" autocomplete="new-password" minlength="5" maxlength="72" required />
-          </div>
-          <div class="acciones-ventana">
-            <button type="submit" class="btn-primary">Cambiar contraseña</button>
-          </div>
-          <p class="status" id="status-nueva" role="status"></p>
-        </form>
-
-        <div id="paso-nuevo-codigo" hidden>
-          <p class="brand">Ludoteca</p>
-          <h2>Contraseña actualizada</h2>
-          <p class="intro intro-ventana">
-            Tu código anterior ya no sirve. Este es tu nuevo código de recuperación, se muestra una sola vez.
-          </p>
-
-          <div class="caja-codigo-recuperacion">
-            <code id="valor-nuevo-codigo"></code>
-          </div>
-
-          <p class="status estado-copiado" id="estado-copiado" role="status" aria-live="polite"></p>
-
-          <div class="acciones-ventana">
-            <button type="button" id="boton-copiar-codigo" class="boton-secundario">
-              Copiar código
-            </button>
-            <button type="button" id="boton-continuar" class="btn-primary" disabled>
-              Continuar
-            </button>
-          </div>
+    <dialog
+      id="ventana-recuperacion"
+      class="ventana-recuperacion"
+      aria-labelledby="titulo-recuperacion"
+    >
+      <form class="login" id="recovery-form-modal">
+        <div class="row links" id="boton_volver">
+          <a href="/recuperar" id="Volver">←Volver</a>
         </div>
-     </dialog>
-     <script src="../scripts/config.js"></script>
+        <p class="brand">Ludoteca</p>
+        <h2 id="titulo-recuperacion">Recuperar cuenta</h2>
+        <p class="intro">
+          Ingresá el codigo de recuperación de la cuenta:
+          <span id="usuario-recuperar"></span>
+        </p>
+        <div class="field">
+          <input
+            type="text"
+            name="codigoRecuperacion"
+            placeholder="Tu codigo de Recuperacion"
+            aria-label="Codigo"
+            minlength="67"
+            maxlength="67"
+          />
+        </div>
+        <div class="acciones-ventana">
+          <button type="submit" id="boton-verificar" class="btn-primary">
+            Verificar
+          </button>
+        </div>
+        <p class="status" id="status-verificacion" role="status"></p>
+      </form>
+      <form class="login" id="recovery-form-nueva" hidden>
+        <p class="brand">Ludoteca</p>
+        <h2>Nueva contraseña</h2>
+        <p class="intro">
+          Elegí la nueva contraseña para <span id="usuario-nueva"></span>
+        </p>
+        <div class="field">
+          <input
+            type="password"
+            name="nuevaContrasena"
+            placeholder="Nueva contraseña"
+            aria-label="Nueva contraseña"
+            autocomplete="new-password"
+            minlength="5"
+            maxlength="72"
+            required
+          />
+        </div>
+        <div class="field">
+          <input
+            type="password"
+            name="confirmar"
+            placeholder="Repetí la contraseña"
+            aria-label="Repetir contraseña"
+            autocomplete="new-password"
+            minlength="5"
+            maxlength="72"
+            required
+          />
+        </div>
+        <label class="remember">
+          <input type="checkbox" id="mostrar-contrasenas" />
+          Mostrar contraseñas
+        </label>
+        <div class="acciones-ventana">
+          <button type="submit" class="btn-primary">Cambiar contraseña</button>
+        </div>
+        <p class="status" id="status-nueva" role="status"></p>
+      </form>
+
+      <div id="paso-nuevo-codigo" hidden>
+        <p class="brand">Ludoteca</p>
+        <h2>Contraseña actualizada</h2>
+        <p class="intro intro-ventana">
+          Tu código anterior ya no sirve. Este es tu nuevo código de
+          recuperación, se muestra una sola vez.
+        </p>
+
+        <div class="caja-codigo-recuperacion">
+          <code id="valor-nuevo-codigo"></code>
+        </div>
+
+        <p
+          class="status estado-copiado"
+          id="estado-copiado"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <div class="acciones-ventana">
+          <button
+            type="button"
+            id="boton-copiar-codigo"
+            class="boton-secundario"
+          >
+            Copiar código
+          </button>
+          <button
+            type="button"
+            id="boton-continuar"
+            class="btn-primary"
+            disabled
+          >
+            Continuar
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <script src="../scripts/config.js"></script>
     <script type="module" src="../scripts/script_recuperar.js"></script>
   </body>
 </html>

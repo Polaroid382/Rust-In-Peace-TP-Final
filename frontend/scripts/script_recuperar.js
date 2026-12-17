@@ -1,4 +1,7 @@
-import { activarCopiadoCodigo } from "./funciones_compartidas.js";
+import {
+  activarCopiadoCodigo,
+  activarMostrarContrasenas,
+} from "./funciones_compartidas.js";
 
 const backend = window.BASE_URL;
 
@@ -7,6 +10,11 @@ const ventanaRecuperacion = document.getElementById("ventana-recuperacion");
 const usuarioARecuperar = document.getElementById("usuario-recuperar");
 const formVerificacion = document.getElementById("recovery-form-modal");
 const formNuevaContrasena = document.getElementById("recovery-form-nueva");
+const mostrarContrasenas = document.getElementById("mostrar-contrasenas");
+const camposContrasena = [
+  formNuevaContrasena.elements.nuevaContrasena,
+  formNuevaContrasena.elements.confirmar,
+];
 const pasoNuevoCodigo = document.getElementById("paso-nuevo-codigo");
 const elementoCodigo = document.getElementById("valor-nuevo-codigo");
 const botonCopiar = document.getElementById("boton-copiar-codigo");
@@ -16,6 +24,7 @@ const botonContinuar = document.getElementById("boton-continuar");
 let nombreVerificado = "";
 let codigoVerificado = "";
 
+activarMostrarContrasenas(camposContrasena, mostrarContrasenas);
 
 formRecuperacion.addEventListener("submit", async (event) => {
   event.preventDefault();

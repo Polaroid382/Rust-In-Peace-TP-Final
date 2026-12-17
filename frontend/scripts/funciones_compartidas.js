@@ -22,6 +22,17 @@ export function activarToggle(pass, toggle) {
   actualizarEstado();
 }
 
+export function activarMostrarContrasenas(contrasenas, checkbox) {
+  function actualizarVisibilidad() {
+    contrasenas.forEach((contrasena) => {
+      contrasena.type = checkbox.checked ? "text" : "password";
+    });
+  }
+
+  checkbox.addEventListener("change", actualizarVisibilidad);
+  actualizarVisibilidad();
+}
+
 // Activa el copiado del código de recuperación y habilita "Continuar" cuando se copia.
 // estaVisible: función que indica si el código se está mostrando en ese momento.
 export function activarCopiadoCodigo({
