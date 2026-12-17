@@ -44,16 +44,16 @@ INSERT INTO juegos (nombre, anio_lanzamiento, editorial_id, diseniador, min_juga
 
 -- 4. 10 calificaciones de juegos
 INSERT INTO calficaciones_juegos (juego_id, user_id, calificacion, reseña, fecha, horas_jugadas) VALUES
-(1, 1, 9, 'Clásico infaltable para cerrar la noche.', '2026-08-10', 18),
-(2, 1, 8, 'Muy fácil de explicar y siempre tenso al final.', '2026-08-15', 12),
-(3, 2, 9, 'Componentes hermosos y decisiones apretadas.', '2026-09-01', 14),
-(4, 3, 8, 'Ágil incluso a 5 o 6 jugadores.', '2026-09-04', 20),
-(5, 4, 9, 'Gran tensión cooperativa hasta el último turno.', '2026-09-10', 11),
-(6, 5, 8, 'Ideal para grupos grandes y risas.', '2026-09-12', 9),
-(8, 6, 10, 'Tema precioso y combos muy satisfactorios.', '2026-09-18', 25),
-(10, 7, 9, 'Cada facción se siente como otro juego.', '2026-09-22', 30),
-(15, 8, 9, 'Relajante pero con buenas decisiones tácticas.', '2026-10-02', 8),
-(17, 9, 8, 'Misiones progresivas muy bien logradas.', '2026-10-05', 10);
+(1, 1, 9, 'Clásico infaltable para cerrar la noche.', '2026-08-10 21:47:00-03', 18),
+(2, 1, 8, 'Muy fácil de explicar y siempre tenso al final.', '2026-08-15 23:12:00-03', 12),
+(3, 2, 9, 'Componentes hermosos y decisiones apretadas.', '2026-09-01 18:30:00-03', 14),
+(4, 3, 8, 'Ágil incluso a 5 o 6 jugadores.', '2026-09-04 22:05:00-03', 20),
+(5, 4, 9, 'Gran tensión cooperativa hasta el último turno.', '2026-09-10 20:18:00-03', 11),
+(6, 5, 8, 'Ideal para grupos grandes y risas.', '2026-09-12 00:41:00-03', 9),
+(8, 6, 10, 'Tema precioso y combos muy satisfactorios.', '2026-09-18 16:55:00-03', 25),
+(10, 7, 9, 'Cada facción se siente como otro juego.', '2026-09-22 23:36:00-03', 30),
+(15, 8, 9, 'Relajante pero con buenas decisiones tácticas.', '2026-10-02 11:20:00-03', 8),
+(17, 9, 8, 'Misiones progresivas muy bien logradas.', '2026-10-05 19:08:00-03', 10);
 
 -- 5. 5 partidas combinando usuarios (y sus respectivos registros en jugadores_partidas)
 INSERT INTO partidas (juego_id, cant_jugadores, detalles, fecha, duracion) VALUES
