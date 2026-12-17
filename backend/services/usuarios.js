@@ -64,7 +64,8 @@ export async function existeUsuario(nombre) {
   return resultado.rowCount > 0;
 }
 
-// Devuelve el user_id si el código es correcto; si no, lanza un error con cause "INVALID_CODE".
+// Devuelve { userId, hashCodigo } si el código es correcto; si no, lanza un error con
+// cause "INVALID_CODE".
 export async function verificarCodigoDeUsuario(nombre, codigo) {
   const resultado = await db.query(
     "SELECT user_id, hash_codigo_recuperacion FROM users WHERE nombre = $1",
@@ -76,13 +77,13 @@ export async function verificarCodigoDeUsuario(nombre, codigo) {
   if (!esValido) {
     throw new Error("Usuario o código de recuperación incorrectos.", { cause: "INVALID_CODE" });
   }
-  return usuario.user_id;
+  return { userId: usuario.user_id, hashCodigo: usuario.hash_codigo_recuperacion };
 }
 
 // Cambia la contraseña, invalida el código usado (genera uno nuevo) y cierra todas las
 // sesiones del usuario. Devuelve el código nuevo en claro.
 export async function cambiarContrasena(nombre, codigo, nuevaContrasena) {
-  const userId = await verificarCodigoDeUsuario(nombre, codigo);
+  const { userId, hashCodigo } = await verificarCodigoDeUsuario(nombre, codigo);
 
   const nuevoCodigo = generarCodigoRecuperacion();
   const [hashContrasena, hashNuevoCodigo] = await Promise.all([
@@ -94,10 +95,16 @@ export async function cambiarContrasena(nombre, codigo, nuevaContrasena) {
   const client = await db.connect();
   try {
     await client.query("BEGIN");
-    await client.query(
-      "UPDATE users SET pass_hash = $1, hash_codigo_recuperacion = $2 WHERE user_id = $3",
-      [hashContrasena, hashNuevoCodigo, userId],
+    // El WHERE con el hash viejo hace que el código sirva una sola vez: si otro pedido
+    // lo usó mientras tanto, no se actualiza nada.
+    const actualizado = await client.query(
+      `UPDATE users SET pass_hash = $1, hash_codigo_recuperacion = $2
+        WHERE user_id = $3 AND hash_codigo_recuperacion = $4`,
+      [hashContrasena, hashNuevoCodigo, userId, hashCodigo],
     );
+    if (actualizado.rowCount === 0) {
+      throw new Error("Usuario o código de recuperación incorrectos.", { cause: "INVALID_CODE" });
+    }
     await client.query("DELETE FROM sesiones WHERE user_id = $1", [userId]);
     await client.query("COMMIT");
   } catch (err) {
