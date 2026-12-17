@@ -1,0 +1,383 @@
+/* Reseñas: el panel de un juego en el catálogo y la página Reseñas.
+   Usa las variables y clases de catalog.css y catalog-form.css. */
+
+/* ---------- Una reseña ---------- */
+.resenias-lista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resenia {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.resenia.is-mia {
+  border-color: rgba(242, 162, 127, 0.35);
+}
+
+.resenia-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.resenia .avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent-soft);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.resenia-autor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.resenia-usuario {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resenia-vos {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.resenia-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.resenia-puntaje {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(20, 16, 28, 0.86);
+  color: var(--accent-soft);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.resenia-puntaje small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.resenia-texto {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line; /* respeta los saltos de línea que escribió el usuario */
+  overflow-wrap: anywhere;
+}
+
+.resenia-texto.is-vacio {
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Juego de la reseña (solo en la página Reseñas) */
+.resenia-juego {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.resenia-juego:hover span {
+  text-decoration: underline;
+}
+
+.resenia-juego img,
+.resenia-juego-sin-portada {
+  flex: none;
+  width: 36px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: repeating-linear-gradient(45deg, #5b3a8c 0 8px, #46296f 8px 16px);
+}
+
+.resenias-count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: center;
+}
+
+.resenias-count:empty {
+  display: none;
+}
+
+.resenias-estado {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.resenias-estado:empty {
+  display: none;
+}
+
+.resenias-estado.is-error {
+  color: #ffb3a8;
+}
+
+/* ---------- Catálogo: abrir las reseñas desde la tarjeta ---------- */
+.game-title-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-title-btn:hover {
+  text-decoration: underline;
+}
+
+.game-reviews-link {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.game-reviews-link:hover {
+  color: var(--accent-soft);
+  text-decoration: underline;
+}
+
+/* ---------- Panel de reseñas de un juego ---------- */
+.resenias-dialog {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+}
+
+.resenias-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.resenias-portada {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 10px;
+  background: repeating-linear-gradient(45deg, #5b3a8c 0 12px, #46296f 12px 24px);
+}
+
+.resenias-portada img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resenias-head-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resenias-dialog .resenias-head h2 {
+  margin: 0 0 4px;
+  padding: 0; /* landing.css le da padding-left a todos los h2 */
+}
+
+.resenias-head-info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.resenias-promedio {
+  margin-top: 6px !important;
+  color: var(--text) !important;
+  font-weight: 600;
+}
+
+.resenias-cerrar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.resenias-cerrar:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.resenias-descripcion {
+  margin: 16px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.resenias-seccion {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.resenias-seccion h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.resenias-seccion > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.resenias-seccion a {
+  color: var(--accent-soft);
+}
+
+.resenias-dialog .resenias-estado {
+  margin-bottom: 12px;
+}
+
+/* Formulario de mi reseña */
+.resenias-dialog .field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.field-horas {
+  max-width: 220px;
+}
+
+.puntaje {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.puntaje legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.puntaje-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Cada número es un radio: el input queda invisible y se estiliza la etiqueta. */
+.puntaje-opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.puntaje-opcion span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.puntaje-opcion:hover span {
+  border-color: var(--accent-soft);
+}
+
+.puntaje-opcion input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.puntaje-opcion input:focus-visible + span {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+.resenia-fecha-mia {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .resenias-dialog {
+    padding: 20px;
+  }
+
+  .resenias-portada {
+    width: 56px;
+  }
+}
