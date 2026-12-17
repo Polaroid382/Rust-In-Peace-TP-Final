@@ -33,7 +33,8 @@ Trabajo final integrador de Introducción al Desarrollo de Software (cátedra Ca
 | Catálogo de juegos (landing) | En progreso: hoy muestra una tarjeta de ejemplo |
 | Editoriales: listado, búsqueda, alta, edición y baja | Listo |
 | Amigos: búsqueda de usuarios, solicitudes de amistad y bloqueos | Listo |
-| Colecciones, partidas y reseñas | Pendiente: las páginas existen pero están vacías |
+| Reseñas: ver, escribir, editar y borrar desde cada juego, y página con todas las reseñas y filtros | Listo |
+| Colecciones y partidas | Pendiente: las páginas existen pero están vacías |
 
 ## Tecnologías
 
@@ -140,13 +141,15 @@ Importante:
 │   │   ├── auth.js               # Login, perfil, logout, registro, recuperación y rate limit
 │   │   ├── juegos.js             # CRUD de juegos (/api/juegos)
 │   │   ├── editoriales.js        # CRUD de editoriales (/api/editoriales)
-│   │   └── amigos.js             # Búsqueda de usuarios, solicitudes, amigos y bloqueos (/api/amigos)
+│   │   ├── amigos.js             # Búsqueda de usuarios, solicitudes, amigos y bloqueos (/api/amigos)
+│   │   └── resenias.js           # Listar, escribir y borrar reseñas (/api/resenias)
 │   ├── middleware/
-│   │   ├── sesion.js             # validarCookie y exigirSesion (protege rutas)
+│   │   ├── sesion.js             # validarCookie, exigirSesion (protege rutas) y leerSesionOpcional
 │   │   └── portadas.js           # Subida de imágenes con multer y manejo de uploads/
 │   ├── services/
 │   │   ├── usuarios.js           # Lógica de usuarios y sesiones contra la base
-│   │   └── amigos.js             # Lógica de amistades contra la tabla amigos
+│   │   ├── amigos.js             # Lógica de amistades contra la tabla amigos
+│   │   └── resenias.js           # Lógica de reseñas contra la tabla calficaciones_juegos
 │   ├── utils/
 │   │   └── validaciones.js       # Validaciones compartidas (ids, textos, contraseñas)
 │   ├── security/
@@ -171,7 +174,7 @@ Importante:
 
 | Ruta | Archivo | Descripción |
 | --- | --- | --- |
-| `/` | `landing/landing.html` | Catálogo de juegos |
+| `/` | `landing/landing.html` | Catálogo de juegos. Al tocar el nombre de un juego se abre el panel con sus reseñas y, con sesión, el formulario para escribir la tuya (`/?juego=ID` lo abre directamente) |
 | `/inicio` | `login/login.html` | Iniciar sesión |
 | `/registros` | `login/register.html` | Crear una cuenta |
 | `/recuperar` | `login/recuperar.html` | Recuperar la cuenta y cambiar la contraseña |
@@ -179,7 +182,7 @@ Importante:
 | `/colecciones` | `landing/colecciones.html` | Colecciones (pendiente) |
 | `/partidas` | `landing/partidas.html` | Partidas (pendiente) |
 | `/editoriales` | `landing/editoriales.html` | Editoriales: listado, búsqueda y, con sesión, alta, edición y baja |
-| `/resenias` | `landing/resenias.html` | Reseñas (pendiente) |
+| `/resenias` | `landing/resenias.html` | Reseñas de todos los juegos, con filtros por juego, calificación y orden; con sesión, también "Mías" y "De mis amigos" |
 
 El encabezado de navegación (`landing/header.html`) se carga dinámicamente y muestra el nombre del usuario con el menú "Cerrar sesión" si hay una sesión válida, o los enlaces a "Iniciar Sesión" y "Registrate!" si no.
 
@@ -230,6 +233,14 @@ Rechazar o cancelar borra la fila de `amigos` (el esquema no tiene estado "recha
 
 Un bloqueo es una fila `bloqueada` donde el solicitante es quien bloquea. Como hay una sola fila por par, el bloqueado no puede bloquear de vuelta ni mandar solicitudes, y tampoco ve a quien lo bloqueó en la búsqueda ni en sus listas. El mensaje de error es genérico, para no revelarle que está bloqueado.
 
+Reseñas (responden JSON; los errores vienen en el campo `error`). Cada usuario tiene como mucho una reseña por juego:
+
+| Método | Ruta | Descripción | Sesión |
+| --- | --- | --- | --- |
+| `GET` | `/api/resenias` | Lista reseñas, de la más reciente a la más vieja. Filtros opcionales: `juegoId`, `autor` (`todas`, `mias` o `amigos`), `calificacionMin` (1 a 10), `orden` (`recientes` o `mejores`) y `limite` (1 a 100, por defecto 50). Cada reseña trae el juego, el usuario, `calificacion`, `texto`, `horasJugadas`, `fecha` (con hora, en UTC) y `esMia` | No (sí para `autor=mias` o `amigos`) |
+| `PUT` | `/api/resenias/:juegoId` | Crea o edita tu reseña del juego con `{ calificacion, texto, horasJugadas }` (calificación del 1 al 10; texto de hasta 2000 caracteres y horas, opcionales). `201` si es nueva, `200` si la editaste; editar conserva la fecha de creación | Sí |
+| `DELETE` | `/api/resenias/:juegoId` | Borra tu reseña del juego | Sí |
+
 Validaciones de entrada:
 
 - Nombre de usuario: entre 3 y 50 caracteres.
@@ -264,7 +275,7 @@ Los contadores viven en memoria, así que se reinician al reiniciar el backend.
 
 ## Base de datos
 
-El esquema está en `backend/db/init/01_schema.sql` y los datos de ejemplo en `backend/db/init/02_seed.sql`. PostgreSQL ejecuta estos archivos solo la primera vez, cuando el volumen está vacío. Para volver a cargarlos hay que borrar el volumen con `docker compose down -v`.
+El esquema está en `backend/db/init/01_schema.sql` y los datos de ejemplo en `backend/db/init/02_seed.sql`. PostgreSQL ejecuta estos archivos solo la primera vez, cuando el volumen está vacío. Para volver a cargarlos hay que borrar el volumen con `docker compose down -v`. Lo mismo hace falta cuando cambia el esquema: por ejemplo, la fecha de las reseñas pasó de `DATE` a `TIMESTAMPTZ`, así que una base creada antes de ese cambio hay que recrearla.
 
 | Tabla | Contenido |
 | --- | --- |
@@ -272,7 +283,7 @@ El esquema está en `backend/db/init/01_schema.sql` y los datos de ejemplo en `b
 | `sesiones` | Tokens de sesión con fecha de expiración |
 | `editoriales` | Editoriales de juegos |
 | `juegos` | Catálogo de juegos (jugadores, editorial, diseñador, etc.) |
-| `calficaciones_juegos` | Calificación, reseña y horas jugadas por usuario y juego |
+| `calficaciones_juegos` | Reseñas: calificación, texto, horas jugadas y fecha con hora (`TIMESTAMPTZ`), una por usuario y juego |
 | `colecciones` | Juegos de cada usuario: favoritos, deseados o tenidos |
 | `partidas` | Partidas jugadas, con fecha y duración |
 | `jugadores_partidas` | Jugadores de cada partida (usuarios registrados o invitados), puntaje y facción |
