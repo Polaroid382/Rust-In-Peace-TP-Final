@@ -42,6 +42,7 @@ CREATE TABLE calficaciones_juegos (
 CREATE TABLE partidas (
     partida_id SERIAL PRIMARY KEY,
     juego_id INTEGER NOT NULL REFERENCES juegos(juego_id),
+    creador_id INTEGER NOT NULL REFERENCES users(user_id),
     cant_jugadores INTEGER NOT NULL,
     detalles TEXT,
     fecha DATE NOT NULL DEFAULT CURRENT_DATE,

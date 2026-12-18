@@ -55,13 +55,13 @@ INSERT INTO calficaciones_juegos (juego_id, user_id, calificacion, reseña, fech
 (15, 8, 9, 'Relajante pero con buenas decisiones tácticas.', '2026-10-02 11:20:00-03', 8),
 (17, 9, 8, 'Misiones progresivas muy bien logradas.', '2026-10-05 19:08:00-03', 10);
 
--- 5. 5 partidas combinando usuarios (y sus respectivos registros en jugadores_partidas)
-INSERT INTO partidas (juego_id, cant_jugadores, detalles, fecha, duracion) VALUES
-(1, 4, 'Partida de jueves en casa de Lucía.', '2026-10-10', '01:25:00'),
-(3, 3, 'Tarde de café y azulejos.', '2026-10-14', '00:50:00'),
-(4, 5, 'Mesa de cinco en el club.', '2026-10-18', '01:05:00'),
-(5, 4, 'Derrota en el último mazo de epidemias.', '2026-10-22', '00:55:00'),
-(8, 2, 'Partida tranquila de domingo.', '2026-10-25', '01:15:00');
+-- 5. 5 partidas (creador_id = dueño; el dueño siempre participa como jugador)
+INSERT INTO partidas (juego_id, creador_id, cant_jugadores, detalles, fecha, duracion) VALUES
+(1, 1, 4, 'Partida de jueves en casa de Lucía.', '2026-10-10', '01:25:00'),
+(3, 2, 3, 'Tarde de café y azulejos.', '2026-10-14', '00:50:00'),
+(4, 3, 5, 'Mesa de cinco en el club.', '2026-10-18', '01:05:00'),
+(5, 1, 4, 'Derrota en el último mazo de epidemias.', '2026-10-22', '00:55:00'),
+(8, 6, 2, 'Partida tranquila de domingo.', '2026-10-25', '01:15:00');
 
 INSERT INTO jugadores_partidas (partida_id, user_id, nombre_inv, puntaje, es_ganador, faccion_o_personaje) VALUES
 -- Partida 1 (Catan - 4 jugadores)
