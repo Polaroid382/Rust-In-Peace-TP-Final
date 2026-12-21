@@ -1,0 +1,401 @@
+/* Página Partidas. Usa las variables y clases de catalog.css y catalog-form.css. */
+
+/* ---------- Lista ---------- */
+.partidas-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partida-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.partida-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.partida-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.partida-insignia {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.partida-meta,
+.partida-ganador {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.partida-card .btn-sm {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.partidas-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Botones y estados (los que usa amigos.css / editoriales.css, repetidos acá) ---------- */
+.btn-sm {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+.btn-quiet {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+.btn-quiet:hover {
+  color: #ffb3a8;
+  text-decoration: underline;
+}
+
+.btn-peligro {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 120, 100, 0.4);
+  background: transparent;
+  color: #ff9b8f;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-subtitle.is-error {
+  color: #ffb3a8;
+}
+
+.page-subtitle.is-success {
+  color: #8be9a8;
+}
+
+/* ---------- Formulario de alta ---------- */
+.partida-dialog h2 {
+  padding: 0; /* landing.css da padding-left a los h2 */
+}
+
+.partida-dialog .field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.partida-rango {
+  margin: -8px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.partida-rango:empty {
+  display: none;
+}
+
+.partida-jugadores {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.partida-jugadores legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.jugador-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.jugador-fila input[type="text"],
+.jugador-fila input[type="number"] {
+  box-sizing: border-box;
+  height: 40px;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.jugador-fila .nombre {
+  flex: 1 1 140px;
+}
+
+.jugador-fila .puntaje {
+  flex: 0 0 80px;
+}
+
+.jugador-fila .faccion {
+  flex: 1 1 110px;
+}
+
+.jugador-yo {
+  flex: 1 1 140px;
+  font-weight: 600;
+}
+
+.ganador-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.partida-agregar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Detalle ---------- */
+.partida-detalles {
+  margin: 12px 0 0;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.jugadores-titulo {
+  margin: 16px 0 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.jugadores {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jugador {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.jugador-nombre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.jugador-tag {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.jugador-datos {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tag-ganador {
+  color: #8be9a8;
+}
+
+.partida-dialog .form-actions {
+  margin-top: 20px;
+}
+
+@media (max-width: 380px) {
+  .jugador-fila .nombre,
+  .jugador-fila .puntaje,
+  .jugador-fila .faccion {
+    flex: 1 1 100%;
+  }
+}
+/* ---------- Duración ---------- */
+.duracion-grupo {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.duracion-grupo legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Filtro de partidas ---------- */
+#filtro-partidas {
+  margin-bottom: 4px;
+}
+
+.partida-insignia-amigo {
+  background: rgba(139, 233, 168, 0.16);
+  color: #8be9a8;
+}
+
+.partida-aviso {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(139, 233, 168, 0.1);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.jugador-tag-amigo {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(139, 233, 168, 0.16);
+  color: #8be9a8;
+}
+
+/* ---------- Autocompletado (combobox) ---------- */
+.jugador-fila .combobox {
+  position: relative;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.jugador-fila .combobox .nombre {
+  width: 100%;
+}
+
+.sugerencias {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.sugerencias[hidden] {
+  display: none;
+}
+
+.sugerencia {
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.sugerencia[aria-selected="true"],
+.sugerencia:hover {
+  background: var(--accent-tint);
+}
+
+.sugerencias-estado {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sugerencias-estado:empty {
+  display: none;
+}
+
+/* Fila con usuario sin selección válida al enviar */
+.jugador-fila.is-invalida {
+  outline: 1px solid #ff9b8f;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* El desplegable de la fila se corta con el overflow del diálogo: lo dejamos visible. */
+.partida-dialog {
+  overflow: visible;
+}
+
+.partida-dialog form,
+.partida-dialog fieldset {
+  overflow: visible;
+}
+
+@media (max-width: 380px) {
+  .jugador-fila .combobox {
+    flex: 1 1 100%;
+  }
+}

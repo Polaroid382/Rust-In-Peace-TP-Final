@@ -1,21 +1,125 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#171522" />
-        <title>Principal | Ludoteca</title>
-        <link rel="stylesheet" href="../css/landing.css">
-    </head>
-    <body>
-      <header id="site-header"></header>
-        <main>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171522" />
+    <title>Partidas | Ludoteca</title>
+    <link rel="stylesheet" href="../css/landing.css" />
+    <link rel="stylesheet" href="../css/catalog.css" />
+    <link rel="stylesheet" href="../css/catalog-form.css" />
+    <link rel="stylesheet" href="../css/partidas.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+    <main class="page">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Partidas</h1>
+          <p class="page-subtitle" id="partidas-status" role="status" aria-live="polite">
+            Cargando...
+          </p>
+        </div>
+        <div class="page-tools">
+          <button type="button" class="btn-accent" id="btn-registrar" hidden>
+            + Registrar partida
+          </button>
+        </div>
+      </div>
 
-        </main>
-        <footer>
+      <!-- Sin sesión -->
+      <section class="catalog-empty" id="sin-sesion" hidden>
+        <h2>Iniciá sesión para ver tus partidas</h2>
+        <p>Con una cuenta podés registrar las partidas que jugaste y ver en cuáles participaste.</p>
+        <a class="btn-accent btn-link" href="/inicio">Iniciar sesión</a>
+      </section>
 
-        </footer>
-    <script  src="../scripts/config.js"></script>
+      <!-- Con sesión -->
+      <section id="contenido" hidden>
+        <div class="chips" id="filtro-partidas" role="group" aria-label="Qué partidas ver">
+            <button type="button" class="chip is-active" data-de="mias" aria-pressed="true">Mías</button>
+            <button type="button" class="chip" data-de="amigos" aria-pressed="false">De mis amigos</button>
+            <button type="button" class="chip" data-de="todas" aria-pressed="false">Todas</button>
+        </div>
+        <ul class="partidas-lista" id="lista-partidas"></ul>
+        <section class="catalog-empty" id="vacio-partidas" hidden>
+          <h2>Todavía no registraste partidas</h2>
+          <p>Usá el botón "Registrar partida" para anotar la primera.</p>
+        </section>
+
+        <p class="partidas-nota" id="nota-partidas" hidden></p>
+      </section>
+    </main>
+    <footer class="footer">Rust-in-Peace · tu ludoteca online</footer>
+
+    <!-- Alta de partida -->
+    <dialog id="partida-dialog" class="game-dialog partida-dialog" aria-labelledby="titulo-partida">
+      <form id="partida-form">
+        <h2 id="titulo-partida">Registrar partida</h2>
+
+        <label class="field">
+          <span>Juego</span>
+          <select name="juegoId" id="select-juego" required></select>
+        </label>
+        <p class="partida-rango" id="rango-jugadores"></p>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Fecha</span>
+            <input name="fecha" id="input-fecha" type="date" required />
+          </label>
+          <fieldset class="duracion-grupo">
+            <legend>Duración (opcional)</legend>
+            <div class="field-row">
+              <label class="field">
+                <span>Horas</span>
+                <input id="input-horas" type="number" min="0" max="23" step="1" />
+              </label>
+              <label class="field">
+                <span>Minutos</span>
+                <input id="input-minutos" type="number" min="0" max="59" step="1" />
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <label class="field">
+          <span>Detalles (opcional)</span>
+          <textarea name="detalles" rows="2" maxlength="1000"></textarea>
+        </label>
+
+        <fieldset class="partida-jugadores">
+          <legend>Jugadores</legend>
+          <div id="filas-jugadores"></div>
+          <div class="partida-agregar">
+            <button type="button" class="btn-ghost btn-sm" id="agregar-usuario">+ Usuario</button>
+            <button type="button" class="btn-ghost btn-sm" id="agregar-invitado">+ Invitado</button>
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="partida-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" id="cancelar-partida">Cancelar</button>
+          <button type="submit" class="btn-accent" id="guardar-partida">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Detalle de partida -->
+    <dialog id="detalle-dialog" class="game-dialog partida-dialog" aria-labelledby="titulo-detalle">
+      <h2 id="titulo-detalle">Detalle de la partida</h2>
+      <div id="detalle-contenido"></div>
+      <p class="form-error" id="detalle-error" role="alert" hidden></p>
+      <div class="form-actions">
+          <button type="button" class="btn-ghost" id="detalle-editar" hidden>Editar partida</button>
+          <button type="button" class="btn-peligro" id="detalle-eliminar" hidden>Eliminar partida</button>
+        <button type="button" class="btn-accent" id="detalle-cerrar">Cerrar</button>
+      </div>
+    </dialog>
+
+    <script src="../scripts/config.js"></script>
     <script type="module" src="../scripts/script_landing.js"></script>
+    <script type="module" src="../scripts/script_partidas.js"></script>
   </body>
 </html>
