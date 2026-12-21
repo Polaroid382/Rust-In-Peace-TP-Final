@@ -34,7 +34,8 @@ Trabajo final integrador de Introducción al Desarrollo de Software (cátedra Ca
 | Editoriales: listado, búsqueda, alta, edición y baja | Listo |
 | Amigos: búsqueda de usuarios, solicitudes de amistad y bloqueos | Listo |
 | Reseñas: ver, escribir, editar y borrar desde cada juego, y página con todas las reseñas y filtros | Listo |
-| Colecciones y partidas | Pendiente: las páginas existen pero están vacías |
+| Partidas: registro, detalle y eliminación (solo el dueño) | Listo |
+| Colecciones: pendiente, la página existe pero está vacía | Pendiente |
 
 ## Tecnologías
 
@@ -142,6 +143,7 @@ Importante:
 │   │   ├── juegos.js             # CRUD de juegos (/api/juegos)
 │   │   ├── editoriales.js        # CRUD de editoriales (/api/editoriales)
 │   │   ├── amigos.js             # Búsqueda de usuarios, solicitudes, amigos y bloqueos (/api/amigos)
+│   │   ├── partidas.js           # Listar, ver, registrar y eliminar partidas (/api/partidas)
 │   │   └── resenias.js           # Listar, escribir y borrar reseñas (/api/resenias)
 │   ├── middleware/
 │   │   ├── sesion.js             # validarCookie, exigirSesion (protege rutas) y leerSesionOpcional
@@ -149,6 +151,7 @@ Importante:
 │   ├── services/
 │   │   ├── usuarios.js           # Lógica de usuarios y sesiones contra la base
 │   │   ├── amigos.js             # Lógica de amistades contra la tabla amigos
+│   │   ├── partidas.js           # Partidas: visibilidad por participación y permisos del dueño
 │   │   └── resenias.js           # Lógica de reseñas contra la tabla calficaciones_juegos
 │   ├── utils/
 │   │   └── validaciones.js       # Validaciones compartidas (ids, textos, contraseñas)
@@ -180,7 +183,7 @@ Importante:
 | `/recuperar` | `login/recuperar.html` | Recuperar la cuenta y cambiar la contraseña |
 | `/amigos` | `landing/amigos.html` | Amigos: buscar usuarios, mandar, aceptar, rechazar y cancelar solicitudes, eliminar amigos y bloquear o desbloquear usuarios (requiere sesión) |
 | `/colecciones` | `landing/colecciones.html` | Colecciones (pendiente) |
-| `/partidas` | `landing/partidas.html` | Partidas (pendiente) |
+| `/partidas` | `landing/partidas.html` | Partidas en las que participás, con su detalle. Con sesión, registrar una partida; solo quien la creó puede eliminarla (requiere sesión) |
 | `/editoriales` | `landing/editoriales.html` | Editoriales: listado, búsqueda y, con sesión, alta, edición y baja |
 | `/resenias` | `landing/resenias.html` | Reseñas de todos los juegos, con filtros por juego, calificación y orden; con sesión, también "Mías" y "De mis amigos" |
 
@@ -257,6 +260,25 @@ Límites de intentos por IP (devuelven `429` al superarse):
 
 Los contadores viven en memoria, así que se reinician al reiniciar el backend.
 
+Partidas (todas requieren sesión; "yo" es siempre el usuario de la cookie):
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/api/partidas?limite=&de=` | Partidas visibles: `mias` (default), `amigos` o `todas`. Cada ítem trae `participaYo` y `amigosQueJugaron` |
+| `GET` | `/api/partidas/:id` | Detalle con los jugadores (`esAmigo` por jugador). `404` si no es visible |
+| `PUT` | `/api/partidas/:id` | Edita la partida (mismo body que el `POST`). Solo el creador: `403` si es visible pero no es el creador, `404` si no es visible. `200` con el detalle |
+| `POST` | `/api/partidas` | Registra una partida con vos como dueño. Recibe `juegoId`, `fecha`, `duracion`, `detalles`, `yo` y `jugadores`. `201` con el detalle |
+| `DELETE` | `/api/partidas/:id` | Elimina la partida. **Solo quien la creó puede borrarla**: `403` si participás pero no sos el dueño, `404` si no participás o no existe. `204` al borrar |
+
+Reglas de negocio de partidas:
+
+- Los nombres de **usuarios** se resuelven por coincidencia exacta.
+- Los **duplicados dentro de una partida** se comparan sin distinguir mayúsculas.
+- Un invitado no puede llamarse igual que un usuario registrado de la misma partida.
+- No se valida la cantidad de ganadores (hay juegos cooperativos).
+- La visibilidad por amigos expone la partida completa, incluidos jugadores que no son amigos de quien la mira.
+- Editar y borrar son exclusivos del creador. Un amigo que no es el creador recibe `403`.
+
 ## Autenticación y recuperación de cuenta
 
 **Contraseñas.** Se guardan hasheadas con bcrypt (12 rondas); nunca se almacenan en texto plano.
@@ -285,7 +307,7 @@ El esquema está en `backend/db/init/01_schema.sql` y los datos de ejemplo en `b
 | `juegos` | Catálogo de juegos (jugadores, editorial, diseñador, etc.) |
 | `calficaciones_juegos` | Reseñas: calificación, texto, horas jugadas y fecha con hora (`TIMESTAMPTZ`), una por usuario y juego |
 | `colecciones` | Juegos de cada usuario: favoritos, deseados o tenidos |
-| `partidas` | Partidas jugadas, con fecha y duración |
+| `partidas` | Partidas jugadas, con fecha, duración y `creador_id` (el dueño, que es quien puede eliminarla) |
 | `jugadores_partidas` | Jugadores de cada partida (usuarios registrados o invitados), puntaje y facción |
 | `amigos` | Solicitudes de amistad (`pendiente`, `aceptada` o `bloqueada`) |
 
@@ -294,7 +316,9 @@ Algunas restricciones relevantes:
 - Un jugador de una partida es un usuario registrado **o** un invitado por nombre, nunca ambos ni ninguno.
 - Nadie puede enviarse una solicitud de amistad a sí mismo, y un índice único evita solicitudes duplicadas entre el mismo par de usuarios, sin importar quién la envió.
 
-El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, partidas, colecciones y relaciones de amistad.
+El seed carga 10 usuarios de ejemplo, 5 editoriales, 20 juegos, calificaciones, 5 partidas, cada una con su dueño (`creador_id`), colecciones y relaciones de amistad.
+
+> **Migración:** la tabla `partidas` tiene la columna `creador_id`. Las bases creadas antes de ese cambio hay que recrearlas con `docker compose down -v` y volver a levantar con `docker compose up -d --build`.
 
 ### Usuarios de ejemplo
 
