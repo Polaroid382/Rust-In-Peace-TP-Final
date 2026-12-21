@@ -10,9 +10,8 @@ const API_AMIGOS = `${BASE_URL}/api/amigos`;
 const FETCH_OPTS = { credentials: "include" };
 const LIMITE = 100;
 const MAX_JUGADORES = 20;
-const MIN_BUSQUEDA = 2;
+const MIN_BUSQUEDA = 3;
 const DEBOUNCE_MS = 300;
-const MAX_SUGERENCIAS_AMIGOS = 8;
 const FILTROS = ["mias", "amigos", "todas"];
 const FILTRO_POR_DEFECTO = "mias";
 
@@ -31,7 +30,6 @@ const state = {
   detalleId: null, // partida abierta en el detalle
   detalle: null, // último detalle cargado
   editingId: null, // null = alta, un id = edición
-  amigos: null, // cache de GET /api/amigos (se carga una vez)
 };
 
 const $ = (id) => document.getElementById(id);
@@ -329,23 +327,25 @@ function renderSugerencias(fila, items, estado = "") {
   const listbox = fila.querySelector(".sugerencias");
   const estadoEl = fila.querySelector(".sugerencias-estado");
   const input = fila.querySelector(".nombre");
-  const opciones = items
-    .map(
-      (u, i) => `
+  listbox.innerHTML = items
+    .map((u, i) => {
+      const etiqueta =
+        u.relacion === "amigos"
+          ? '<small class="jugador-tag jugador-tag-amigo">Amigo</small>'
+          : '<small class="jugador-tag jugador-tag-no-amigo">No es tu amigo</small>';
+      return `
       <li role="option" id="${fila.dataset.uid}-op-${i}" data-nombre="${esc(u.nombre)}"
           aria-selected="false" class="sugerencia">
-        ${esc(u.nombre)}${u.relacion === "amigos" ? ' <small class="jugador-tag jugador-tag-amigo">Amigo</small>' : ""}
-      </li>`,
-    )
+        ${esc(u.nombre)} ${etiqueta}
+      </li>`;
+    })
     .join("");
-  listbox.innerHTML = opciones;
   estadoEl.textContent = estado;
   const abierta = items.length > 0 || estado !== "";
   listbox.hidden = !abierta;
   input.setAttribute("aria-expanded", String(abierta));
   input.removeAttribute("aria-activedescendant");
 }
-
 // Opciones para el texto vacío o corto: amigos (hasta 8), sin los ya agregados.
 function sugerenciasIniciales(fila) {
   const excluir = nombresYaAgregados(fila);
@@ -358,7 +358,7 @@ async function buscarUsuarios(fila) {
   const texto = fila.querySelector(".nombre").value.trim();
   const id = ++contadorBusqueda;
   if (texto.length < MIN_BUSQUEDA) {
-    renderSugerencias(fila, sugerenciasIniciales(fila), "Escribí al menos 2 letras.");
+    renderSugerencias(fila, [], "Escribí al menos 3 letras.");
     return;
   }
   const { ok, status, data } = await pedir(
@@ -385,13 +385,17 @@ function elegirSugerencia(fila, nombre) {
 }
 
 function cerrarSugerencias(fila) {
+  const input = fila.querySelector(".nombre");
   fila.querySelector(".sugerencias").hidden = true;
-  fila.querySelector(".nombre").setAttribute("aria-expanded", "false");
-  fila.querySelector(".nombre").removeAttribute("aria-activedescendant");
+  fila.querySelector(".sugerencias-estado").textContent = "";
+  input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
 }
 
 function cerrarTodasLasSugerencias() {
-  els.filas.querySelectorAll(".jugador-fila").forEach(cerrarSugerencias);
+  els.filas
+    .querySelectorAll(".jugador-fila[data-tipo='usuario']")
+    .forEach(cerrarSugerencias);
 }
 
 function opcionesDe(fila) {
@@ -422,10 +426,17 @@ function juegoElegido() {
   return state.juegos.find((j) => String(j.id) === els.juego.value);
 }
 
+function textoRangoJugadores(min, max) {
+  if (min !== max) return `Este juego admite entre ${min} y ${max} jugadores.`;
+  return max === 1
+    ? "Este juego es para 1 jugador."
+    : `Este juego es para ${max} jugadores.`;
+}
+
 function actualizarRango() {
   const juego = juegoElegido();
   els.rango.textContent = juego
-    ? `Este juego admite entre ${juego.minJugadores} y ${juego.maxJugadores} jugadores.`
+    ? textoRangoJugadores(juego.minJugadores, juego.maxJugadores)
     : "";
 }
 
@@ -572,9 +583,11 @@ function armarBody() {
 
   if (!els.juego.value) return { error: "Elegí un juego." };
   if (juego && (filas.length < juego.minJugadores || filas.length > juego.maxJugadores)) {
-    return {
-      error: `Hay ${filas.length} jugadores y este juego admite entre ${juego.minJugadores} y ${juego.maxJugadores}.`,
-    };
+    const admite =
+      juego.minJugadores === juego.maxJugadores
+        ? `es para ${juego.minJugadores}`
+        : `admite entre ${juego.minJugadores} y ${juego.maxJugadores}`;
+    return { error: `Hay ${filas.length} jugadores y este juego ${admite}.` };
   }
 
   // Filas de usuario sin una sugerencia elegida: error y marcar la fila.
@@ -686,6 +699,21 @@ els.agregarInvitado.addEventListener("click", () => agregarFila("invitado"));
 els.cancelar.addEventListener("click", () => els.dialog.close());
 els.form.addEventListener("submit", guardarPartida);
 
+// Minutos: 60 se convierte en +1 hora y 0 minutos; cualquier otro valor se topea en 59.
+els.minutos.addEventListener("input", () => {
+  if (els.minutos.value === "") return;
+  let minutos = Number(els.minutos.value);
+  if (minutos <= 59) return;
+  const horas = els.horas.value === "" ? 0 : Number(els.horas.value);
+  if (minutos === 60 && horas < 23) {
+    els.horas.value = String(horas + 1);
+    minutos = 0;
+  } else {
+    minutos = 59;
+  }
+  els.minutos.value = String(minutos);
+});
+
 // Quitar fila (delegado).
 els.filas.addEventListener("click", (event) => {
   const quitar = event.target.closest("[data-quitar]");
@@ -711,13 +739,8 @@ els.filas.addEventListener("input", (event) => {
 els.filas.addEventListener("focusin", (event) => {
   const input = event.target.closest(".jugador-fila[data-tipo='usuario'] .nombre");
   if (!input) return;
-  const fila = input.closest(".jugador-fila");
   cerrarTodasLasSugerencias();
-  if (input.value.trim().length < MIN_BUSQUEDA) {
-    renderSugerencias(fila, sugerenciasIniciales(fila), "Escribí al menos 2 letras.");
-  } else {
-    buscarUsuarios(fila);
-  }
+  buscarUsuarios(input.closest(".jugador-fila"));
 });
 
 // mousedown antes del blur, para que la elección no se pierda.
