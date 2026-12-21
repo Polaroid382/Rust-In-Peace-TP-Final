@@ -6,6 +6,7 @@ import { juegosRouter } from "./routes/juegos.js";
 import { editorialesRouter } from "./routes/editoriales.js";
 import { amigosRouter } from "./routes/amigos.js";
 import { reseniasRouter } from "./routes/resenias.js";
+import { partidasRouter } from "./routes/partidas.js";
 import { UPLOADS_DIR, prepararPortadas } from "./middleware/portadas.js";
 
 const PUERTO = 3000;
@@ -23,6 +24,7 @@ app.use("/api/juegos", juegosRouter);
 app.use("/api/editoriales", editorialesRouter);
 app.use("/api/amigos", amigosRouter);
 app.use("/api/resenias", reseniasRouter);
+app.use("/api/partidas", partidasRouter);
 app.use("/uploads", express.static(UPLOADS_DIR)); // sirve las portadas
 app.use("/", authRouter); // login, perfil, logout, registro y recuperación
 
